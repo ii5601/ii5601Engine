@@ -1,0 +1,23 @@
+name: Lock Closed Threads
+
+on:
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  pull-requests: write
+  discussions: write
+
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: dessant/lock-threads@v6
+        with:
+          github-token: ${{ github.token }}
+          issue-inactive-days: '0'
+          pr-inactive-days: '0'
+          discussion-inactive-days: '0'
+          issue-lock-reason: 'resolved'
+          pr-lock-reason: 'resolved'
+          discussion-lock-reason: 'resolved'

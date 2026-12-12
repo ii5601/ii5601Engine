@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "defaultSeverity": "WARNING",
+  "checks": [
+    {
+      "type": "UnusedLocalVar"
+    },
+    {
+      "type": "EmptyBlock",
+      "props": {
+        "tokens": ["FUNCTION", "IF", "FOR", "WHILE"],
+        "option": "empty"
+      }
+    }
+  ]
+}

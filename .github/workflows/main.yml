@@ -323,9 +323,28 @@ jobs:
           haxelib run hxpkg install --force
       - name: Setup Android SDK/NDK
         run: |
-          haxelib run lime setup android --accept-licenses
+          SDK_ROOT="/usr/local/lib/android/sdk"
+          NDK_ROOT=$(find "$SDK_ROOT/ndk" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
+
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$NDK_ROOT" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+          printf '%s\n%s\n%s\n' "$SDK_ROOT" "$NDK_ROOT" "$JAVA_HOME" | haxelib run lime setup android
       - name: Compile
         run: |
+          export ANDROID_HOME="/usr/local/lib/android/sdk"
+          export ANDROID_SDK_ROOT="/usr/local/lib/android/sdk"
+          export ANDROID_SDK="/usr/local/lib/android/sdk"
+          export ANDROID_NDK_ROOT=$(find /usr/local/lib/android/sdk/ndk -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          export JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
+
           rm -f assets/preload/gameRenders/renderlol.bat
           haxelib run lime build android -D ${{ inputs.buildFlags || 'GITHUB_BUILD' }} -final
       - name: Clear Previous Cache

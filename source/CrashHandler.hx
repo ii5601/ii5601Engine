@@ -122,7 +122,9 @@ class CrashHandler
 	public static function init():Void
 	{
 		Lib.current.loaderInfo.uncaughtErrorEvents.addEventListener(UncaughtErrorEvent.UNCAUGHT_ERROR, onUncaughtError);
+		#if !mobile
 		untyped __global__.__hxcpp_set_critical_error_handler(onError);
+		#end
 	}
 
 	private static function onUncaughtError(e:UncaughtErrorEvent):Void

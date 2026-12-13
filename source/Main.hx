@@ -86,7 +86,14 @@ class Main extends Sprite
 		DisableProcessWindowsGhosting(); // lets you move the window and such if it's not responding
 	");
     #end
-    setupGame();
+    try
+    {
+      setupGame();
+    }
+    catch (e:Dynamic)
+    {
+      CrashHandler.recordDiagnostic("Main.setupGame failed", e);
+    }
   }
 
   public static var askedToUpdate:Bool = false;

@@ -583,8 +583,13 @@ class CoolUtil
 	@:access(flixel.util.FlxSave.validate)
 	inline public static function getSavePath():String
 	{
-		final company:String = FlxG.stage.application.meta.get('company');
-		return '$company/${flixel.util.FlxSave.validate(FlxG.stage.application.meta.get('file'))}';
+		var company:String = FlxG.stage.application.meta.get('company');
+		var file:String = FlxG.stage.application.meta.get('file');
+		#if mobile
+		if (company == null || company.length < 1) company = 'ii5601';
+		if (file == null || file.length < 1) file = 'ii5601Engine';
+		#end
+		return '$company/${flixel.util.FlxSave.validate(file)}';
 	}
 
 	public static function setTextBorderFromString(text:FlxText, border:String)

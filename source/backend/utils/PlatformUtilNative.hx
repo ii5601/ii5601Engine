@@ -23,6 +23,14 @@ package backend.utils;
 #include <string>
 #include <sys/utsname.h>
 ')
+#elseif android
+@:cppFileCode('
+#include <stdlib.h>
+#include <stdio.h>
+#include <iostream>
+#include <string>
+#include <sys/utsname.h>
+')
 #elseif (ios || mac)
 @:cppFileCode('
 #include <mach-o/arch.h>

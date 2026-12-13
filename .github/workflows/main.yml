@@ -356,6 +356,15 @@ jobs:
               if needle not in s:
                   raise SystemExit("AndroidPlatform copyLibrary block not found")
               p.write_text(s.replace(needle, insert))
+
+          p = Path(".haxelib/lime/git/src/lime/tools/AssetHelper.hx")
+          s = p.read_text()
+          old = "if (library.name == DEFAULT_LIBRARY_NAME)"
+          new = "if (library.name == DEFAULT_LIBRARY_NAME && project.target != ANDROID && project.target != IOS)"
+          if new not in s:
+              if old not in s:
+                  raise SystemExit("Lime default-library preload condition not found")
+              p.write_text(s.replace(old, new, 1))
           PY
 
           cd .haxelib/lime/git/tools

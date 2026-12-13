@@ -24,7 +24,7 @@ class CreditsPopUp extends FlxSpriteGroup
 		var songCreatorIcon:String = '';
 		var headingPath:SongHeading = null;
 
-		headingPath = {path: PlayState.SONG.songCreditBarPath.length <= 0 ? 'JSEHeading' : 'songHeadings/' + PlayState.SONG.songCreditBarPath, antiAliasing: ClientPrefs.globalAntialiasing, iconOffset: 0};
+		headingPath = {path: PlayState.SONG.songCreditBarPath.length <= 0 ? 'ii5601Heading' : 'songHeadings/' + PlayState.SONG.songCreditBarPath, antiAliasing: ClientPrefs.globalAntialiasing, iconOffset: 0};
 
 		if (PlayState.SONG.songCreditIcon.length >= 1) songCreatorIcon = PlayState.SONG.songCreditIcon;
 			else songCreatorIcon = 'ExampleIcon';
@@ -48,7 +48,7 @@ class CreditsPopUp extends FlxSpriteGroup
 		rescaleIcon();
 		add(funnyIcon);
 
-		if (PlayState.instance != null && headingPath.path == 'JSEHeading') bg.color = FlxColor.fromRGB(PlayState.instance.dad.healthColorArray[0], PlayState.instance.dad.healthColorArray[1], PlayState.instance.dad.healthColorArray[2]);
+		if (PlayState.instance != null && headingPath.path == 'ii5601Heading') bg.color = FlxColor.fromRGB(PlayState.instance.dad.healthColorArray[0], PlayState.instance.dad.healthColorArray[1], PlayState.instance.dad.healthColorArray[2]);
 
 		rescaleBG();
 

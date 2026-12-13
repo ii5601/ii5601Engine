@@ -37,7 +37,10 @@ class ControlsSubState extends MusicBeatSubstate
     [''],
     ['DEBUG'],
     ['Key 1', 'debug_1'],
-    ['Key 2', 'debug_2']
+    ['Key 2', 'debug_2'],
+    [''],
+    ['MOBILE'],
+    ['Pad Settings', 'mobile_config', 'action']
   ];
 
   private var grpOptions:FlxTypedGroup<Alphabet>;
@@ -87,7 +90,7 @@ class ControlsSubState extends MusicBeatSubstate
 
       if (!isCentered)
       {
-        addBindTexts(optionText, i);
+        if (optionShit[i].length == 2) addBindTexts(optionText, i);
         bindLength++;
         if (curSelected < 0) curSelected = i;
       }
@@ -113,7 +116,7 @@ class ControlsSubState extends MusicBeatSubstate
       }
       if (controls.UI_LEFT_P || controls.UI_RIGHT_P)
       {
-        changeAlt();
+        if (optionShit[curSelected].length == 2) changeAlt();
       }
 
       if (controls.BACK)
@@ -125,7 +128,12 @@ class ControlsSubState extends MusicBeatSubstate
 
       if (controls.ACCEPT && nextAccept <= 0)
       {
-        if (optionShit[curSelected][0] == defaultKey)
+        if (optionShit[curSelected].length > 2 && optionShit[curSelected][2] == 'action')
+        {
+          FlxG.sound.play(Paths.sound('confirmMenu'));
+          openSubState(new options.MobileControlsSubState());
+          nextAccept = 5;
+        } else if (optionShit[curSelected][0] == defaultKey)
         {
           ClientPrefs.keyBinds = ClientPrefs.defaultKeys.copy();
           reloadKeys();
@@ -193,7 +201,7 @@ class ControlsSubState extends MusicBeatSubstate
     var num:Int = 0;
     for (i in 0...curSelected)
     {
-      if (optionShit[i].length > 1)
+      if (optionShit[i].length == 2)
       {
         num++;
       }
@@ -336,7 +344,7 @@ class ControlsSubState extends MusicBeatSubstate
 
     for (i in 0...grpOptions.length)
     {
-      if (!unselectableCheck(i, true))
+      if (!unselectableCheck(i, true) && optionShit[i].length == 2)
       {
         addBindTexts(grpOptions.members[i], i);
       }

@@ -1,4 +1,4 @@
-# JS Engine Build Instructions
+# ii5601 Engine Build Instructions
 
 * [Dependencies](#dependencies)
 * [Building](#building)
@@ -106,6 +106,34 @@ Once hxpkg is done with installing libraries, run
 `lime test <platform>`
 
 Where `<platform>` gets replaced with `windows`, `linux`, or `mac`.
+
+### Android
+
+Make sure the Android SDK and NDK are configured for Lime/Haxe, then run:
+
+```sh
+lime build android -final
+```
+
+Mod files and `modsList.txt` are read from the app's writable storage
+(`lime.system.System.applicationStorageDirectory`), not from inside the APK.
+Use the in-game **INSTALL URL** button in the mods menu to add mods without
+manually copying or unzipping anything.
+
+> Note: Android uses the built-in virtual controller. It is configured from
+> **Options → Controls → Pad Settings** (enable/disable, arrows or invisible
+> hitboxes, opacity, size, menu buttons, drag-to-arrange layout). Two-finger
+> tap re-enables it if it was turned off on a touch-only device.
+
+### "FlxCamera has no field addShader / setFilters", "FlxArrayUtil has no field setLength" or other flixel API errors
+
+The project uses custom forks of flixel (`flixel-JS-Engine`) **and** flixel-addons
+(`JS-Engine-things/flixel-addons`). Those errors mean stock haxelib versions are
+selected instead. Install the dependency set listed in `.hxpkg` with
+`haxelib run hxpkg install` (or check `haxelib list flixel` and
+`haxelib list flixel-addons`) and rebuild. Do not pin `flixel-addons` to a
+released haxelib version: the released 3.1+ builds call
+`FlxArrayUtil.setLength`, which does not exist in the 5.6.1-based flixel fork.
 
 ---
 

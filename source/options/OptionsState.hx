@@ -41,7 +41,7 @@ class OptionsState extends MusicBeatState
       case 'Note Colors':
         if (!ClientPrefs.enableColorShader)
           CoolUtil.coolError("It appears that you don't have the 'Enable Note Colors' option enabled!\nTo prevent a crash, you cannot access this menu unless you turn the option on.\nYou can find it in the Visuals & UI menu.",
-          "JS Engine Anti-Crash Tool");
+          "ii5601 Engine Anti-Crash Tool");
         else
           openSubState(new options.NotesSubState());
       case 'Controls':

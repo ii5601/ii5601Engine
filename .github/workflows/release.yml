@@ -18,7 +18,7 @@ permissions:
   contents: write
 
 env:
-  TAG_NAME: JS Engine - ${{ github.event.inputs.tag_name }} Release
+  TAG_NAME: ii5601 Engine - ${{ github.event.inputs.tag_name }} Release
 
 jobs:
   ensure-tag:
@@ -89,7 +89,7 @@ jobs:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           tag: ${{ github.event.inputs.tag_name }}
           file: linuxBuild.zip
-          asset_name: FNF-JS-Engine-linux.zip
+          asset_name: ii5601Engine-linux.zip
           draft: true
           prerelease: ${{ github.event.inputs.prerelease == 'true' }}
           body: ${{ steps.build_body.outputs.body }}
@@ -118,7 +118,7 @@ jobs:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           tag: ${{ env.TAG_NAME }}
           file: windowsBuild.zip
-          asset_name: FNF-JS-Engine-windows.zip
+          asset_name: ii5601Engine-windows.zip
           draft: true
           prerelease: ${{ github.event.inputs.prerelease == 'true' }}
           body: ${{ steps.build_body.outputs.body }}
@@ -159,7 +159,7 @@ jobs:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           tag: ${{ env.TAG_NAME }}
           file: macBuild-intel.zip
-          asset_name: FNF-JS-Engine-macOS-Intel.zip
+          asset_name: ii5601Engine-macOS-Intel.zip
           draft: true
           prerelease: ${{ github.event.inputs.prerelease == 'true' }}
           body: ${{ steps.build_body.outputs.body }}
@@ -172,7 +172,7 @@ jobs:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           tag: ${{ env.TAG_NAME }}
           file: macBuild-arm.zip
-          asset_name: FNF-JS-Engine-macOS-ARM.zip
+          asset_name: ii5601Engine-macOS-ARM.zip
           draft: true
           prerelease: ${{ github.event.inputs.prerelease == 'true' }}
           body: ${{ steps.build_body.outputs.body }}

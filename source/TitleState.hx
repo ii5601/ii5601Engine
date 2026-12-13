@@ -55,6 +55,9 @@ class TitleState extends MusicBeatState
     Paths.clearStoredMemory();
     Paths.clearUnusedMemory();
 
+    // Make sure the writable mods/download folders exist on Android.
+    Paths.initMobileStorage();
+
     MusicBeatState.windowNameSuffix = " - Title Screen";
 
     MusicBeatState.windowNamePrefix = Assets.getText(Paths.txt("windowTitleBase", "preload"));
@@ -70,7 +73,7 @@ class TitleState extends MusicBeatState
     if (ClientPrefs.checkForUpdates && !closedState && !Main.askedToUpdate)
     {
       trace('Checking for a update...');
-      final http = new haxe.Http("https://raw.githubusercontent.com/JordanSantiagoYT/FNF-JS-Engine/main/THECHANGELOG.md");
+      final http = new haxe.Http("https://raw.githubusercontent.com/ii5601/ii5601Engine/main/THECHANGELOG.md");
       var returnedData:Array<String> = [];
 
       http.onData = function(data:String) {
@@ -80,7 +83,7 @@ class TitleState extends MusicBeatState
         // Extract the changelog after the version number
         returnedData[1] = data.substring(versionEndIndex + 1, data.length);
         updateVersion = returnedData[0];
-        final curVersion:String = MainMenuState.psychEngineJSVersion.trim();
+        final curVersion:String = MainMenuState.ii5601EngineVersion.trim();
         final cleanVersion:String = curVersion.split(" (")[0]; // Removes everything after " ("
 		#if debug
         trace(cleanVersion);
@@ -182,6 +185,9 @@ class TitleState extends MusicBeatState
     if (titleJSON.backgroundSprite != null && titleJSON.backgroundSprite.length > 0 && titleJSON.backgroundSprite != "none")
     {
       bg.loadGraphic(Paths.image(titleJSON.backgroundSprite));
+      bg.setGraphicSize(Std.int(FlxG.width * 1.125), Std.int(FlxG.height * 1.125));
+      bg.updateHitbox();
+      bg.screenCenter();
     }
     else
     {
@@ -324,18 +330,35 @@ class TitleState extends MusicBeatState
 
         if (titleText != null) titleText.animation.play('press');
 
-        FlxG.camera.flash(ClientPrefs.flashing ? FlxColor.WHITE : 0x4CFFFFFF, 1);
+        FlxG.camera.flash(ClientPrefs.flashing ? FlxColor.WHITE : 0x4CFFFFFF, 0.5);
         FlxG.sound.play(Paths.sound('confirmMenu'), 0.7);
 
         transitioning = true;
 
-        new FlxTimer().start(1, function(tmr:FlxTimer) {
+        // Fly the logo up and shrink it while the menu is getting ready.
+        if (logoBl != null)
+        {
+          // Stop the intro/bump tweens so they don't fight the fly-up.
+          FlxTween.cancelTweensOf(logoBl);
+          FlxTween.cancelTweensOf(logoBl.scale);
+
+          FlxTween.tween(logoBl, {y: -900}, 0.5, {ease: FlxEase.expoIn});
+          FlxTween.tween(logoBl.scale, {x: 0.45, y: 0.45}, 0.5, {ease: FlxEase.expoIn});
+          FlxTween.tween(logoBl, {alpha: 0}, 0.5, {ease: FlxEase.quadIn});
+        }
+
+        new FlxTimer().start(0.6, function(tmr:FlxTimer) {
           if (mustUpdate)
           {
             FlxG.switchState(OutdatedState.new);
           }
           else
           {
+            // Let the main menu know it should play the options drop-in and
+            // skip both fades so the transition feels continuous.
+            MainMenuState.playIntro = true;
+            FlxTransitionableState.skipNextTransIn = true;
+            FlxTransitionableState.skipNextTransOut = true;
             FlxG.switchState(MainMenuState.new);
           }
           closedState = true;
@@ -424,8 +447,9 @@ class TitleState extends MusicBeatState
           FlxG.sound.music.time = 0;
           FlxG.sound.music.fadeIn(4, 0, 0.7);
         case 2:
-          createCoolText(['JS Engine by'], 15);
+          createCoolText(['ii5601 Engine by'], 15);
         case 4:
+          addMoreText('ii5601', 15);
           addMoreText('Jordan Santiago', 15);
           addMoreText('Moxie', 15);
         case 5:

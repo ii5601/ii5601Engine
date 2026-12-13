@@ -436,16 +436,16 @@ class StoryMenuState extends MusicBeatState
       curDifficulty = 0;
     }
 
-    var hasJSRecharts:Bool = true;
+    var hasEngineRecharts:Bool = true;
 
     for (song in WeekData.getCurrentWeek().songs)
       if (!Song.hasDifficulty(song[0].toLowerCase(), 'jshard'))
       {
-        hasJSRecharts = false;
+        hasEngineRecharts = false;
         break;
       }
 
-    if (hasJSRecharts && ClientPrefs.JSEngineRecharts) CoolUtil.difficulties.push('jshard');
+    if (hasEngineRecharts && ClientPrefs.ii5601EngineRecharts) CoolUtil.difficulties.push('jshard');
 
     var newPos:Int = CoolUtil.difficulties.indexOf(lastDifficultyName);
     // trace('Pos of ' + lastDifficultyName + ' is ' + newPos);

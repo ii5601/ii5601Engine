@@ -1136,7 +1136,7 @@ class CharacterEditorState extends MusicBeatState
 			char.frames = charFrames;
 		} else {
 			trace ("The png file the game looked for wasn't found!");
-			CoolUtil.coolError("The image/XML/Atlas files you tried to load couldn't be found!\nEither it doesn't exist, or the name doesn't match with the one you're putting?", "JS Engine Anti-Crash Tool");
+			CoolUtil.coolError("The image/XML/Atlas files you tried to load couldn't be found!\nEither it doesn't exist, or the name doesn't match with the one you're putting?", "ii5601 Engine Anti-Crash Tool");
 		}
 
 		for (anim in anims) {

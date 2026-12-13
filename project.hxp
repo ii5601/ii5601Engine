@@ -37,13 +37,13 @@ class Project extends HXProject
 	/**
 	 * The game's name. Used as the default window title.
 	 */
-	static final TITLE:String = "Friday Night Funkin': JS Engine";
+	static final TITLE:String = "Friday Night Funkin': ii5601 Engine";
 
 	/**
 	 * The name of the generated executable file.
 	 * For example, `"Funkin"` will create a file called `Funkin.exe`.
 	 */
-	static final EXECUTABLE_NAME:String = "JSEngine";
+	static final EXECUTABLE_NAME:String = "ii5601Engine";
 
 	/**
 	 * The codename of the engine.
@@ -64,7 +64,7 @@ class Project extends HXProject
 	/**
 	 * A package name used for identifying the app on various app stores.
 	 */
-	static final PACKAGE_NAME:String = "com.JordanSantiago.JSEngine";
+	static final PACKAGE_NAME:String = "com.ii5601.ii5601Engine";
 
 	/**
 	 * The fully qualified class path for the entry point class to execute when launching the game.
@@ -76,7 +76,7 @@ class Project extends HXProject
 	 * The company name for the game.
 	 * This appears in metadata in places I think.
 	 */
-	static final COMPANY:String = "JordanSantiago";
+	static final COMPANY:String = "ii5601";
 
 	/**
    * Path to the Haxe script run before building the game.
@@ -173,7 +173,7 @@ class Project extends HXProject
 
 	function flair()
 	{
-		info("Friday Night Funkin': JS Engine");
+		info("Friday Night Funkin': ii5601 Engine");
 		info("Initializing build...");
 
 		// info("Target Version: " + ENGINE_VERSION);
@@ -264,6 +264,12 @@ class Project extends HXProject
 				info('Target Platform: MacOS');
 			case Platform.LINUX:
 				info('Target Platform: Linux');
+			case Platform.ANDROID:
+				info('Target Platform: Android');
+			case Platform.IOS:
+				info('Target Platform: iOS');
+			case Platform.HTML5:
+				info('Target Platform: HTML5');
 			default:
 				error('Unsupported platform! (got ${target})');
 		}
@@ -276,7 +282,11 @@ class Project extends HXProject
 				case Architecture.X64:
 					info('Architecture: x64');
 				case Architecture.ARM64:
-					info('Architecture: ARMx64');
+					info('Architecture: ARM64');
+				case Architecture.ARMV7:
+					info('Architecture: ARMv7');
+				case Architecture.X86:
+					info('Architecture: x86');
 				case null:
 					error('Unsupported architecture (got null on non-web platform)');
 				default:
@@ -295,13 +305,15 @@ class Project extends HXProject
 
 		// Should be true unless explicitly requested.
 		MODS_ALLOWED.apply(this, (isDesktop() || isMobile()));
-		LUA_ALLOWED.apply(this, (isDesktop() || isMobile()));
-		VIDEOS_ALLOWED.apply(this, (isDesktop() || isMobile()));
+		// Lua, videos and Discord RPC rely on desktop-only haxelibs, so keep
+		// them off on mobile builds for now.
+		LUA_ALLOWED.apply(this, isDesktop());
+		VIDEOS_ALLOWED.apply(this, isDesktop());
 		CRASH_HANDLER.apply(this, true);
 		ACHIEVEMENTS_ALLOWED.apply(this, true);
 		CHECK_FOR_UPDATES.apply(this, true);
 		HSCRIPT_ALLOWED.apply(this, (isDesktop() || isMobile()));
-		DISCORD_ALLOWED.apply(this, (isDesktop() || isMobile()));
+		DISCORD_ALLOWED.apply(this, isDesktop());
 		SHADERS_ALLOWED.apply(this, true);
 		FUNNY_ALLOWED.apply(this, true);
 		// TITLE_SCREEN_EASTER_EGG.apply(this, true);
@@ -481,11 +493,12 @@ class Project extends HXProject
 			addHaxelib('hscript'); // Scripting
 
     	// TODO: use haxeui instead of flixel-ui
-		addHaxelib('flixel-ui'); // UI framework
+		addHaxelib('flixel-ui', '2.6.0'); // UI framework
 
 		addHaxelib('grig.audio');
 		addHaxelib('funkin.vis');
 		addHaxelib('flixel-animate'); // Texture atlas rendering
+		setHaxedef("flixel_animate");
 		addHaxelib('hxnativefiledialog');
 		addHaxelib('tjson');
 

@@ -78,8 +78,8 @@ class CrashHandler
 		"uhhhhhhhhhhhhhhhh... i dont think this is normal...",
 		"lobotomy moment",
 		"ARK: Survival Evolved",
-		"my names JS Engine, and I'm an crashaholic",
-		"JS, more like buggy engine lol"
+		"my names ii5601 Engine, and I'm an crashaholic",
+		"ii5601 Engine, more like buggy engine lol"
 	];
 
 	// this is a map containing common crash sources mapped to a summarized reason, use to add an extra line on the crash screen.
@@ -127,7 +127,7 @@ class CrashHandler
 			dateNow = dateNow.replace(" ", "_");
 			dateNow = dateNow.replace(":", "'");
 
-			path = "crash/JSEngine_" + dateNow + ".log";
+			path = "crash/ii5601Engine_" + dateNow + ".log";
 
 			for (stackItem in stack)
 			{
@@ -169,7 +169,7 @@ class CrashHandler
 			{
 				if (!FileSystem.exists("crash/"))
 					FileSystem.createDirectory("crash/");
-				File.saveContent(path, '$errorMessage\n\nCrash Happened on JS Engine v${MainMenuState.psychEngineJSVersion}!');
+				File.saveContent(path, '$errorMessage\n\nCrash Happened on ii5601 Engine v${MainMenuState.ii5601EngineVersion}!');
 			}
 			catch (e)
 				trace('Couldn\'t save error message. (${e.message})');
@@ -185,12 +185,12 @@ class CrashHandler
 
 		if (ClientPrefs.peOGCrash)
 		{
-			errorMessage += "\n\nPlease report this error to the GitHub page: https://github.com/JordanSantiagoYT/FNF-JS-Engine"
+			errorMessage += "\n\nPlease report this error to the GitHub page: https://github.com/ii5601/ii5601Engine"
 				+ "\nThe engine has saved a crash log inside the crash folder, If you're making a GitHub issue you might want to send that!";
 
 			CoolUtil.showPopUp(errorMessage,
-				"Error! JS Engine v"
-				+ MainMenuState.psychEngineJSVersion
+				"Error! ii5601 Engine v"
+				+ MainMenuState.ii5601EngineVersion
 				+ " ("
 				+ __superCoolErrorMessagesArray[FlxG.random.int(0, __superCoolErrorMessagesArray.length)]
 				+ ")");
@@ -217,7 +217,7 @@ class Crash extends MusicBeatState
 		bg.color = 0xFF232323;
 		add(bg);
 
-		var ohNo:FlxText = new FlxText(0, 0, 1280, 'JS Engine v${MainMenuState.psychEngineJSVersion} has crashed!');
+		var ohNo:FlxText = new FlxText(0, 0, 1280, 'ii5601 Engine v${MainMenuState.ii5601EngineVersion} has crashed!');
 		ohNo.setFormat(Paths.font('vcr.ttf'), 48, FlxColor.WHITE, FlxTextAlign.CENTER);
 		ohNo.alpha = 0;
 		ohNo.screenCenter();
@@ -284,7 +284,7 @@ class Crash extends MusicBeatState
 		super.create();
 	}
 
-	// Do note that if you use "resetGame" js engine will be in a crash loop because music is missing.
+	// Do note that if you use "resetGame" ii5601 Engine will be in a crash loop because music is missing.
 	// Even with my coding skills and trying to make it work it just doesn't, i'm probably stupid.
 	// Also yes i tried FlxG.sound.playMusic and yet it doesn't do what it's suppose to do.
 	// -nael2xd
@@ -324,7 +324,7 @@ class Crash extends MusicBeatState
 					countText.text = countDown + "";
 					if (countDown == 0)
 					{
-						CoolUtil.browserLoad("https://github.com/JordanSantiagoYT/FNF-JS-Engine/issues/new?template=bugs.yml");
+						CoolUtil.browserLoad("https://github.com/ii5601/ii5601Engine/issues/new?template=bugs.yml");
 						FlxG.switchState(MainMenuState.new);
 					}
 				}, 10);

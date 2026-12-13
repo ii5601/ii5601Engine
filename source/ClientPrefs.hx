@@ -74,6 +74,18 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 	public static var discordRPC:Bool = true;
 	public static var peOGCrash:Bool = false;
 
+	//Mobile / touch controls
+	#if mobile
+	public static var mobileControls:Bool = true;
+	#else
+	public static var mobileControls:Bool = false;
+	#end
+	public static var mobileControlsStyle:Int = 0; // 0 = arrows, 1 = invisible hitboxes
+	public static var mobileControlsOpacity:Float = 0.55;
+	public static var mobileControlsScale:Float = 1.0;
+	public static var mobileControlsMenuButtons:Bool = true;
+	public static var mobileControlsLayout:Array<Float> = [];
+
 	//Graphics
 	public static var lowQuality:Bool = false;
 	public static var globalAntialiasing:Bool = true;
@@ -162,7 +174,7 @@ class ClientPrefs { //default settings if it can't find a save file containing y
 	public static var renderPath:String = 'assets/gameRenders/';
 
 	//Misc
-	public static var JSEngineRecharts:Bool = false;
+	public static var ii5601EngineRecharts:Bool = false;
 	public static var alwaysTriggerCutscene:Bool = false;
 	public static var disableSplash:Bool = false;
 	public static var disableAprilFools:Bool = false;

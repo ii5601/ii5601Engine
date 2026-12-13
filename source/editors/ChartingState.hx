@@ -174,7 +174,7 @@ class ChartingState extends MusicBeatState
     ['Set Property', "Value 1: Variable name\nValue 2: New value"],
     [
       'Windows Notification',
-      "Value 1: Notification title\n    - Defaults to \"JS Engine\" if empty.\n\nValue 2: Notification message / info\n    - Defaults to \"Are you doing that one bambi song?\" if empty."
+      "Value 1: Notification title\n    - Defaults to \"ii5601 Engine\" if empty.\n\nValue 2: Notification message / info\n    - Defaults to \"Are you doing that one bambi song?\" if empty."
     ]
   ];
 
@@ -921,7 +921,7 @@ class ChartingState extends MusicBeatState
 
   function songJsonPopup() // you tried reloading the json, but it doesn't exist
   {
-    CoolUtil.coolError("The engine failed to load the JSON! \nEither it doesn't exist, or the name doesn't match with the one you're putting?", "JS Engine Anti-Crash Tool");
+    CoolUtil.coolError("The engine failed to load the JSON! \nEither it doesn't exist, or the name doesn't match with the one you're putting?", "ii5601 Engine Anti-Crash Tool");
   }
 
   function promptBackup()
@@ -936,7 +936,7 @@ class ChartingState extends MusicBeatState
           var wrapper:SwagSong = Song.parseJSON(f);
           if (wrapper.song == null)
           {
-            CoolUtil.coolError("Failed to load JSON – not a valid chart.json.", "JS Engine Anti-Crash Tool");
+            CoolUtil.coolError("Failed to load JSON – not a valid chart.json.", "ii5601 Engine Anti-Crash Tool");
             return;
           }
 
@@ -947,7 +947,7 @@ class ChartingState extends MusicBeatState
         }
         catch (e)
         {
-          CoolUtil.coolError('Failed to load JSON, is it a character.json or a stage.json instead of a chart.json?\nError: $e', "JS Engine Anti-Crash Tool");
+          CoolUtil.coolError('Failed to load JSON, is it a character.json or a stage.json instead of a chart.json?\nError: $e', "ii5601 Engine Anti-Crash Tool");
         };
       }, null, ignoreWarnings));
     });

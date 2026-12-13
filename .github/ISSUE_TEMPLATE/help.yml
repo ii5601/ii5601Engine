@@ -43,7 +43,7 @@ body:
     id: knownIssueCheck
     attributes:
       label: "Did you check if there's a problem that you are trying to figure out on the issue linked below?"
-      description: "[Click me here.](https://github.com/JordanSantiagoYT/FNF-JS-Engine/issues/359)"
+      description: "[Click me here.](https://github.com/ii5601/ii5601Engine/issues)"
       options:
         - "No"
         - "Yes"

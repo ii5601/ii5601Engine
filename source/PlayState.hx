@@ -990,13 +990,13 @@ class PlayState extends MusicBeatState
 
 		switch(ClientPrefs.watermarkStyle)
 		{
-			case 'Vanilla': EngineWatermark.text = SONG.song + " " + CoolUtil.difficultyString() + " | JSE " + MainMenuState.psychEngineJSVersion;
+			case 'Vanilla': EngineWatermark.text = SONG.song + " " + CoolUtil.difficultyString() + " | ii5601 " + MainMenuState.ii5601EngineVersion;
 			case 'Forever Engine':
-				EngineWatermark.text = "JS Engine v" + MainMenuState.psychEngineJSVersion;
+				EngineWatermark.text = "ii5601 Engine v" + MainMenuState.ii5601EngineVersion;
 				EngineWatermark.x = FlxG.width - EngineWatermark.width - 5;
-			case 'JS Engine':
+			case 'ii5601 Engine':
 				if (!ClientPrefs.downScroll) EngineWatermark.y = FlxG.height * 0.1 - 70;
-				EngineWatermark.text = "Playing " + SONG.song + " on " + CoolUtil.difficultyString() + " - JSE v" + MainMenuState.psychEngineJSVersion;
+				EngineWatermark.text = "Playing " + SONG.song + " on " + CoolUtil.difficultyString() + " - ii5601 v" + MainMenuState.ii5601EngineVersion;
 			case 'Dave Engine':
 				EngineWatermark.setFormat(Paths.font("comic.ttf"), 16, FlxColor.WHITE, RIGHT, OUTLINE,FlxColor.BLACK);
 				EngineWatermark.text = SONG.song;
@@ -1020,7 +1020,7 @@ class PlayState extends MusicBeatState
 		final dadColors:Array<Int> = CoolUtil.getHealthColors(dad);
 		// Configuration for each style
 		final styleSettings = { // profiency using typedefs
-			'JS Engine': {
+			'ii5601 Engine': {
 				font: "vcr.ttf", size: 18, color: FlxColor.fromRGB(dadColors[0], dadColors[1], dadColors[2]),
 				yOffset: null, borderSize: 2, xOverride: null
 			},
@@ -1110,7 +1110,7 @@ class PlayState extends MusicBeatState
 			{
 				case 'Vanilla':
 					// default already set above
-				case 'JS Engine':
+				case 'ii5601 Engine':
 					botplayTxt.text = 'Botplay Mode';
 					botplayTxt.borderSize = 1.5;
 				case 'Doki Doki+':
@@ -1900,7 +1900,7 @@ class PlayState extends MusicBeatState
 			default: '|';
 		}
 		formattedScore = formatNumber(songScore);
-		if (ClientPrefs.scoreStyle == 'JS Engine') formattedScore = formatNumber(shownScore);
+		if (ClientPrefs.scoreStyle == 'ii5601 Engine') formattedScore = formatNumber(shownScore);
 		formattedSongMisses = formatNumber(songMisses);
 		formattedCombo = formatNumber(combo);
 		formattedNPS = formatNumber(nps);
@@ -1932,7 +1932,7 @@ class PlayState extends MusicBeatState
 			case "Forever Engine":
 				tempScore = 'Score: ' + formattedScore + ' $divider Accuracy: $accuracy ['  + fcString + ']' + missString + (comboInfo ? ' $divider Combo: ' + formattedCombo : '') + npsString + ' $divider Rank: ' + ratingName;
 
-			case "Psych Engine", "JS Engine", "TGT V4":
+			case "Psych Engine", "ii5601 Engine", "TGT V4":
 				tempScore = 'Score: ' + formattedScore + missString + (comboInfo ? ' $divider Combo: ' + formattedCombo : '') + npsString + ' $divider Rating: ' + ratingName + (ratingName != '?' ? ' (${accuracy}) - $fcString' : '');
 
 			case "Leather Engine":
@@ -1957,7 +1957,7 @@ class PlayState extends MusicBeatState
 		final s:TimeTxtStyle = switch (ClientPrefs.timeBarStyle) {
 			case 'Vanilla':      {font: 'vcr.ttf',      size: 32, border: 2};
 			case 'Leather Engine': {font: 'vcr.ttf',    size: 18, border: 2};
-			case 'JS Engine':    {font: 'vcr.ttf',      size: 20, border: 3};
+			case 'ii5601 Engine':    {font: 'vcr.ttf',      size: 20, border: 3};
 			case 'TGT V4':       {font: 'calibri.ttf',  size: 32, border: 2};
 			case 'Kade Engine':  {font: 'vcr.ttf',      size: 16, border: 1};
 			case 'Dave Engine':  {font: 'comic.ttf',    size: 32, border: 2};
@@ -1993,7 +1993,7 @@ class PlayState extends MusicBeatState
 			case 'Doki Doki+':
 				{sprite: 'timeBar', swapGraphic: 'dokiTimeBar', yDiv: 4, divisions: 800,
 				fill: bar -> bar.createGradientBar([FlxColor.TRANSPARENT], [rgb(dad), rgb(boyfriend)])};
-			case 'JS Engine':
+			case 'ii5601 Engine':
 				{sprite: 'healthBar', yDiv: 8, divisions: 1000, center: true, bgColor: FlxColor.BLACK,
 				fill: bar -> bar.createGradientBar([FlxColor.TRANSPARENT], [rgb(boyfriend), rgb(dad)])};
 			default: // Vanilla, TGT V4, and anything unrecognised
@@ -2922,7 +2922,7 @@ class PlayState extends MusicBeatState
 		if (hitImagesFrame > 0) hitImagesFrame = 0;
 
 		if (lerpingScore) updateScore();
-		if (shownScore != songScore && ClientPrefs.scoreStyle == 'JS Engine' && Math.abs(shownScore - songScore) >= 10) {
+		if (shownScore != songScore && ClientPrefs.scoreStyle == 'ii5601 Engine' && Math.abs(shownScore - songScore) >= 10) {
 			shownScore = FlxMath.lerp(shownScore, songScore, lerpFactor(0.2));
 			lerpingScore = true; // Indicate that lerping is in progress
 		} else {
@@ -3671,7 +3671,7 @@ class PlayState extends MusicBeatState
 
 			// Evil
 			case 'Windows Notification':
-				if (value1 == "") value1 = "JS Engine";
+				if (value1 == "") value1 = "ii5601 Engine";
 				if (value2 == "") value2 = "Are you doing that one bambi song?";
 				sendWindowsNotification(value1, value2, true);
 
@@ -3799,7 +3799,7 @@ class PlayState extends MusicBeatState
 
 								if (scoreTxt != null && !ClientPrefs.hideHud) FlxTween.color(scoreTxt, 1, scoreTxt.color, FlxColor.fromRGB(dad.healthColorArray[0], dad.healthColorArray[1], dad.healthColorArray[2]));
 							}
-							if (ClientPrefs.scoreStyle == 'JS Engine' && !ClientPrefs.hideHud)
+							if (ClientPrefs.scoreStyle == 'ii5601 Engine' && !ClientPrefs.hideHud)
 								if (scoreTxt != null) FlxTween.color(scoreTxt, 1, scoreTxt.color, FlxColor.fromRGB(dad.healthColorArray[0], dad.healthColorArray[1], dad.healthColorArray[2]));
 
 							if (dad.noteskin != null) dadNoteskin = dad.noteskin;
@@ -4624,6 +4624,19 @@ class PlayState extends MusicBeatState
 				}
 			}
 		}
+		else
+		{
+			// Touch pad presses when controllerMode is off: the keyboard path uses
+			// raw stage events, so feed the virtual buttons through the same code.
+			final mobilePress:Array<Bool> = [
+				backend.MobileControls.leftP,
+				backend.MobileControls.downP,
+				backend.MobileControls.upP,
+				backend.MobileControls.rightP
+			];
+			for (i in 0...mobilePress.length)
+				if (mobilePress[i] && strumsBlocked[i] != true) keyPressed(i);
+		}
 
 		var char:Character = boyfriend;
 		if (opponentChart) char = dad;
@@ -4659,6 +4672,17 @@ class PlayState extends MusicBeatState
 						keyReleased(i);
 				}
 			}
+		}
+		else
+		{
+			final mobileRelease:Array<Bool> = [
+				backend.MobileControls.leftR,
+				backend.MobileControls.downR,
+				backend.MobileControls.upR,
+				backend.MobileControls.rightR
+			];
+			for (i in 0...mobileRelease.length)
+				if (mobileRelease[i]) keyReleased(i);
 		}
 	}
 

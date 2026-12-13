@@ -2,7 +2,7 @@
 <project>
 	<!-- _________________________ Application Settings _________________________ -->
 
-	<app title="Friday Night Funkin': JS Engine" file="JSEngine" packageName="com.JordanSantiago.JSengine" package="com.JordanSantiago.JSengine" main="Main" version="0.3.0" company="JordanSantiago" />
+	<app title="Friday Night Funkin': ii5601 Engine" file="ii5601Engine" packageName="com.ii5601.ii5601Engine" package="com.ii5601.ii5601Engine" main="Main" version="0.3.2" company="ii5601" />
 	<app preloader="flixel.system.FlxPreloader" />
 
 	<!-- ____________________________ Window Settings ___________________________ -->

@@ -63,7 +63,7 @@ class MusicBeatState extends FlxUIState
 
 		if (windowNamePrefix == '')
 			try {windowNamePrefix = Assets.getText(Paths.txt("windowTitleBase", "preload"));}
-			catch(e) {windowNamePrefix = "Friday Night Funkin': JS Engine";}
+			catch(e) {windowNamePrefix = "Friday Night Funkin': ii5601 Engine";}
 
 		Application.current.window.title = windowNamePrefix + windowNameSuffix + windowNameSuffix2;
 	}

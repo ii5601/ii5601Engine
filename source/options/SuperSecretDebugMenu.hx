@@ -98,7 +98,7 @@ class SuperSecretDebugMenu extends BaseOptionsMenu
     if (ClientPrefs.checkForUpdates)
     {
       trace('checking for update');
-      var http = new haxe.Http("https://raw.githubusercontent.com/JordanSantiagoYT/FNF-JS-Engine/main/THECHANGELOG.md");
+      var http = new haxe.Http("https://raw.githubusercontent.com/ii5601/ii5601Engine/main/THECHANGELOG.md");
       var returnedData:Array<String> = [];
 
       http.onData = function(data:String) {

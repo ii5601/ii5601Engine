@@ -135,7 +135,7 @@ class FPSCounter extends TextField
     else
       text += '\nOS: ${LimeSystem.platformName}' #if cpp + ' ${PlatformUtil.getArch()}' #end + ' - ${LimeSystem.platformVersion}';
 
-      text += '\nVersion: ${MainMenuState.psychEngineJSVersion}' #if commit + '(Commit ${MainMenuState.gitCommit})' #end;
+      text += '\nVersion: ${MainMenuState.ii5601EngineVersion}' #if commit + '(Commit ${MainMenuState.gitCommit})' #end;
     }
   }
 

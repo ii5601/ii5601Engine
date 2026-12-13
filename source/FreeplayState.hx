@@ -609,7 +609,7 @@ class FreeplayState extends MusicBeatState
                 + " notes in this chart!\nWith Show Notes turned on, you'd need "
                 + FlxStringUtil.formatBytes(requiredRamLoad / 2)
                 + " of ram to load this.",
-                "JS Engine Chart Diagnosis");
+                "ii5601 Engine Chart Diagnosis");
             }
             player.playingMusic = true;
             player.curTime = 0;
@@ -702,20 +702,20 @@ class FreeplayState extends MusicBeatState
               CoolUtil.coolError(
                 "You're missing " + poop + ".json!\n"
                 + "Maybe you misspelled the folder by accident.\nTry making them match.",
-                "JS Engine Anti-Crash Tool"
+                "ii5601 Engine Anti-Crash Tool"
               );
 
             case [true, false]: // JSON exists, Inst doesn't
               CoolUtil.coolError(
                 "Your song doesn't have an Inst.ogg, check the folder name in 'songs'!",
-                "JS Engine Anti-Crash Tool"
+                "ii5601 Engine Anti-Crash Tool"
               );
 
             case [false, false]: // Neither exists
               CoolUtil.coolError(
                 "You're missing the JSON and Inst files for " + poop + "!\n"
                 + "Maybe try fixing its name in weeks/" + WeekData.getWeekFileName() + "?",
-                "JS Engine Anti-Crash Tool"
+                "ii5601 Engine Anti-Crash Tool"
               );
           }
         } 
@@ -867,7 +867,7 @@ class FreeplayState extends MusicBeatState
     }
 
     if (Song.hasDifficulty(songs[curSelected].songName.toLowerCase(), 'jshard')
-      && ClientPrefs.JSEngineRecharts) CoolUtil.difficulties.push('jshard');
+      && ClientPrefs.ii5601EngineRecharts) CoolUtil.difficulties.push('jshard');
 
     if (CoolUtil.defaultSongs.contains(songs[curSelected].songName.toLowerCase())
       && Song.hasDifficulty(songs[curSelected].songName.toLowerCase(), 'erect'))
@@ -879,7 +879,7 @@ class FreeplayState extends MusicBeatState
     if (songs[curSelected].songName.toLowerCase() == 'darnell')
     {
       CoolUtil.difficulties.push('bf');
-      if (ClientPrefs.JSEngineRecharts) CoolUtil.difficulties.push('jsbf');
+      if (ClientPrefs.ii5601EngineRecharts) CoolUtil.difficulties.push('jsbf');
     }
 
     var newPos:Int = CoolUtil.difficulties.indexOf(lastDifficultyName);

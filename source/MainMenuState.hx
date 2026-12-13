@@ -15,9 +15,12 @@ class MainMenuState extends MusicBeatState
 {
   public static final gitCommit:String = HaxeCommit.getGitCommitHash();
 
-  public static var psychEngineJSVersion:String = '1.52.0'; // This is also used for Discord RPC
+  public static var ii5601EngineVersion:String = '1.52.0'; // This is also used for Discord RPC
   public static var psychEngineVersion:String = '0.6.3'; // This is also used for Discord RPC
   public static var curSelected:Int = 0;
+
+  /** Set to true by TitleState so the menu plays its drop-in intro exactly once. */
+  public static var playIntro:Bool = false;
 
   var menuItems:FlxTypedGroup<FlxSprite>;
   private var camGame:FlxCamera;
@@ -54,6 +57,13 @@ class MainMenuState extends MusicBeatState
 
   override function create()
   {
+    final doIntro:Bool = playIntro;
+    playIntro = false;
+
+    // When coming from the title screen we skip the default fade so the logo
+    // "flying up" and the menu options dropping in stay visible.
+    if (doIntro) FlxTransitionableState.skipNextTransOut = true;
+
     MusicBeatState.windowNameSuffix = " - Main Menu";
     Paths.clearStoredMemory();
     Paths.clearUnusedMemory();
@@ -105,9 +115,9 @@ class MainMenuState extends MusicBeatState
     persistentUpdate = persistentDraw = true;
 
     var yScroll:Float = Math.max(0.25 - (0.05 * (optionShit.length - 4)), 0.1);
-    var bg:FlxSprite = new FlxSprite(-80).loadGraphic(Paths.image('menuBG'));
-    bg.scrollFactor.set(0, yScroll);
-    bg.setGraphicSize(Std.int(bg.width * 1.175));
+    var bg:FlxSprite = new FlxSprite().loadGraphic(Paths.image('menuBGii5601'));
+    bg.scrollFactor.set(0, 0);
+    bg.setGraphicSize(Std.int(FlxG.width * 1.125), Std.int(FlxG.height * 1.125));
     bg.updateHitbox();
     bg.screenCenter();
     bg.antialiasing = ClientPrefs.globalAntialiasing;
@@ -158,10 +168,10 @@ class MainMenuState extends MusicBeatState
 
     FlxG.camera.follow(camFollow, null, 1);
 
-    var JSVersion:FlxText = new FlxText(12, FlxG.height - 64, 0, "JS Engine v" + psychEngineJSVersion, 12);
-    JSVersion.scrollFactor.set();
-    JSVersion.setFormat("VCR OSD Mono", 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-    add(JSVersion);
+    var engineVersionText:FlxText = new FlxText(12, FlxG.height - 64, 0, "ii5601 Engine v" + ii5601EngineVersion, 12);
+    engineVersionText.scrollFactor.set();
+    engineVersionText.setFormat("VCR OSD Mono", 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+    add(engineVersionText);
     var PsychVersion:FlxText = new FlxText(12, FlxG.height - 44, 0, "Psych Engine v" + psychEngineVersion, 12);
     PsychVersion.scrollFactor.set();
     PsychVersion.setFormat("VCR OSD Mono", 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
@@ -205,7 +215,33 @@ class MainMenuState extends MusicBeatState
     changeItem();
     tipTextStartScrolling();
 
+    if (doIntro) playMenuIntro();
+
     super.create();
+  }
+
+  /**
+   * Drops every menu option from above the screen, one after another.
+   * Used together with the logo flying away on the title screen.
+   */
+  function playMenuIntro()
+  {
+    if (menuItems == null || menuItems.members == null) return;
+
+    for (i in 0...menuItems.members.length)
+    {
+      final spr:FlxSprite = menuItems.members[i];
+      if (spr == null) continue;
+
+      final targetY:Float = spr.y;
+      spr.y = targetY - FlxG.height - 80;
+      spr.alpha = 0;
+
+      FlxTween.tween(spr, {y: targetY, alpha: 1}, 0.55, {
+        ease: FlxEase.backOut,
+        startDelay: i * 0.06
+      });
+    }
   }
 
   var selectedSomethin:Bool = false;
@@ -315,7 +351,7 @@ class MainMenuState extends MusicBeatState
       {
         if (optionShit[curSelected] == 'donate')
         {
-          CoolUtil.browserLoad('https://github.com/JordanSantiagoYT/FNF-JS-Engine');
+          CoolUtil.browserLoad('https://github.com/ii5601/ii5601Engine');
         } 
 		else
         {

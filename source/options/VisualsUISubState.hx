@@ -139,7 +139,7 @@ class VisualsUISubState extends BaseOptionsMenu
       'Dave Engine',
       'Doki Doki+',
       'Leather Engine',
-      'JS Engine',
+      'ii5601 Engine',
       'Vanilla'
     ]);
     addOption(option);
@@ -152,7 +152,7 @@ class VisualsUISubState extends BaseOptionsMenu
       'Dave Engine',
       'Doki Doki+',
       'Leather Engine',
-      'JS Engine'
+      'ii5601 Engine'
     ]);
     addOption(option);
 
@@ -161,12 +161,12 @@ class VisualsUISubState extends BaseOptionsMenu
     addOption(option);
 
     final option:Option = new Option('Watermark Style:', "How would you like your Watermark to look?", 'watermarkStyle', 'string', 'Vanilla',
-      ['Vanilla', 'Dave Engine', 'JS Engine', 'Forever Engine', 'Hide']);
+      ['Vanilla', 'Dave Engine', 'ii5601 Engine', 'Forever Engine', 'Hide']);
     addOption(option);
 
     final option:Option = new Option('Bot Txt Style:', "How would you like your Botplay text to look?", 'botTxtStyle', 'string', 'Vanilla', [
       'Vanilla',
-      'JS Engine',
+      'ii5601 Engine',
       'Dave Engine',
       'Doki Doki+',
       'TGT V4',

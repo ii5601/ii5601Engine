@@ -12,9 +12,9 @@ class MiscSettingsSubState extends BaseOptionsMenu
     title = 'Misc';
     rpcTitle = 'Miscellaneous Settings Menu'; // for Discord Rich Presence
 
-    final option:Option = new Option('Use JS Engine Recharts', // Name
-      'If checked, songs will have an optional "JSHard" difficulty (if available.)\nUse this difficulty for the JSE-specific recharts.', // Description
-      'JSEngineRecharts', // Save data variable name
+    final option:Option = new Option('Use ii5601 Engine Recharts', // Name
+      'If checked, songs will have an optional "iiHard" difficulty (if available.)\nUse this difficulty for the ii5601-specific recharts.', // Description
+      'ii5601EngineRecharts', // Save data variable name
       'bool', // Variable type
       false); // Default value
     addOption(option);

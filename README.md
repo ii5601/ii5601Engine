@@ -1,32 +1,41 @@
 <!-- this is a secret -->
 <h1 align="center">
   <br>
-  <a href="https://github.com/JordanSantiagoYT/FNF-JS-Engine"><img src="/include/iconOG.png" alt="JSengine" width="150"></a>
+  <a href="https://github.com/ii5601/ii5601Engine"><img src="/include/iconOG.png" alt="ii5601Engine" width="150"></a>
   <br>
-  <b>JS Engine</b>
+  <b>ii5601 Engine</b>
   <br>
-  <i>(Jordan Santiago Engine)</i>
+  <i>(A fork of JS Engine, originally created by Jordan Santiago)</i>
   <br>
 </h1>
 <h3 align="center">
-  <b>JS Engine is a heavily modified Psych Engine fork, with lower-end devices and more customization in mind.</b>
+  <b>ii5601 Engine is a heavily modified Psych Engine fork, with lower-end devices and more customization in mind.</b>
 </h3>
 
 <p align="center">
-<img alt="GitHub repo size" src="https://img.shields.io/github/repo-size/JordanSantiagoYT/FNF-JS-Engine">
-<img alt="GitHub commit activity" src="https://img.shields.io/github/commit-activity/w/JordanSantiagoYT/FNF-JS-Engine">
-<img alt="GitHub contributors" src="https://img.shields.io/github/contributors/JordanSantiagoYT/FNF-JS-Engine">
+<img alt="GitHub repo size" src="https://img.shields.io/github/repo-size/ii5601/ii5601Engine">
+<img alt="GitHub commit activity" src="https://img.shields.io/github/commit-activity/w/ii5601/ii5601Engine">
+<img alt="GitHub contributors" src="https://img.shields.io/github/contributors/ii5601/ii5601Engine">
 </p>
 
 README.md revamped by [Nael2xd](https://youtube.com/@nael2xd?si=axwJrY_8jdlXUwSm)
 
+## Credits
+
+ii5601 Engine is a fork and rebrand of **JS Engine**, which was originally created by
+**Jordan Santiago** ([GitHub](https://github.com/JordanSantiagoYT) ·
+[YouTube](https://www.youtube.com/@JordanSantiago)).
+
+All credit for the original engine, its foundation and all the work that made this fork
+possible goes to Jordan Santiago and the JS Engine contributors. Thank you!
+
 ## Welcome
 
-Welcome to JS Engine's github repo, where you can download the engine and make spammy charts or have fun with the engine.
+Welcome to ii5601 Engine's github repo, where you can download the engine and make spammy charts or have fun with the engine.
 
-This contains lots and lots of customizable and features built in to JS Engine, if you wanna see most of them listed, you can see it below this text
+This contains lots and lots of customizable and features built in to ii5601 Engine, if you wanna see most of them listed, you can see it below this text
 
-# Features/Performances in JS ENGINE
+# Features/Performances in II5601 ENGINE
 
 **This fork has tons of features and performances features, most will be listed:**
 
@@ -35,7 +44,7 @@ This contains lots and lots of customizable and features built in to JS Engine, 
 - Loading songs longer than 20 minutes!
 - Note Performance!
 - Loading 100k+ notes without closing the window!
-- Basic Shader Support! (for a full list, it can be seen in [here](https://github.com/JordanSantiagoYT/FNF-JS-Engine/wiki#q-what-are-all-the-basic-shaders-that-come-with-this-engine))
+- Basic Shader Support! (for a full list, it can be seen in [here](https://github.com/ii5601/ii5601Engine/wiki#q-what-are-all-the-basic-shaders-that-come-with-this-engine))
 - Rendering mode! (Originally used for lua and gamerenderer-engine)
 - Built in Song Credits! (on chart editor)
 - Spam modules! (for the DnB fans)
@@ -44,15 +53,15 @@ This contains lots and lots of customizable and features built in to JS Engine, 
 - Custom Crash UI (Instead of Regular Psych Engine Crash)!
 - A nifty button in your Discord Profile!
 
-There is like lots and lots of stuff i've missed, but at least you would like those features built in **JS ENGINE**
+There is like lots and lots of stuff i've missed, but at least you would like those features built in **II5601 ENGINE**
 
 # Screenshots and Gameplays
 
-![Screenshot 2024-07-07 14-00-00](https://github.com/JordanSantiagoYT/FNF-JS-Engine/assets/108278470/d4e89995-fa14-40bf-a5d6-d1647548fd93)
+![Screenshot 2024-07-07 14-00-00](https://github.com/ii5601/ii5601Engine/assets/108278470/d4e89995-fa14-40bf-a5d6-d1647548fd93)
 
-![Screenshot 2024-07-07 14-01-15](https://github.com/JordanSantiagoYT/FNF-JS-Engine/assets/108278470/b6d7d5ef-196d-4c39-9055-97815d63cdf0)
+![Screenshot 2024-07-07 14-01-15](https://github.com/ii5601/ii5601Engine/assets/108278470/b6d7d5ef-196d-4c39-9055-97815d63cdf0)
 
-![Screenshot 2024-07-07 13-58-45](https://github.com/JordanSantiagoYT/FNF-JS-Engine/assets/108278470/a65ea8b5-8b0d-4643-b7e0-cddd3972422b)
+![Screenshot 2024-07-07 13-58-45](https://github.com/ii5601/ii5601Engine/assets/108278470/a65ea8b5-8b0d-4643-b7e0-cddd3972422b)
 
 ![image](https://github.com/user-attachments/assets/aea20297-1695-4b83-b17e-342685490414)
 - Gameplay from @TheStinkern
@@ -63,11 +72,11 @@ There is like lots and lots of stuff i've missed, but at least you would like th
 
 # FAQs
 
-Frequently Asked Questions (FAQs) are found in [here](https://github.com/JordanSantiagoYT/FNF-JS-Engine/wiki) or you can simply see it below.
+Frequently Asked Questions (FAQs) are found in [here](https://github.com/ii5601/ii5601Engine/wiki) or you can simply see it below.
 
 **Q: Can I use this engine for my mod(s)?**
 
-A: Yes, you can! just be sure to credit me ([@JordanSantiago on YouTube](https://www.youtube.com/@JordanSantiago)) and give a link to the Engine's github/gamebanana, or [the link to download the latest release.](https://github.com/JordanSantiagoYT/FNF-JS-Engine/releases/latest)
+A: Yes, you can! Just be sure to credit [@ii5601](https://github.com/ii5601) and give a link to the Engine's github/gamebanana, or [the link to download the latest release.](https://github.com/ii5601/ii5601Engine/releases/latest) Also, please keep the original credit to Jordan Santiago, the creator of JS Engine (see [Credits](#credits)).
 
 **Q: How do I change and add things?**
 
@@ -75,23 +84,48 @@ A: You do it here the [same way you'd do it in Psych Engine.](https://github.com
 
 **Q: I found a bug!**
 
-A: Report [here.](https://github.com/JordanSantiagoYT/FNF-JS-Engine/issues) Also, **please check if there are already posts about the same issue.**
+A: Report [here.](https://github.com/ii5601/ii5601Engine/issues) Also, **please check if there are already posts about the same issue.**
 
 **Q: I found a *WAY* to fix a bug, or there are changes I want to make to the source code!**
 
-A: Send [here.](https://github.com/JordanSantiagoYT/FNF-JS-Engine/pulls)
+A: Send [here.](https://github.com/ii5601/ii5601Engine/pulls)
 
-# Compiling JS Engine
+# Compiling ii5601 Engine
 
 Refer to [the Build Instructions](./docs/BUILDING.md)
 
-If you get an error while Compiling, go [here](https://github.com/JordanSantiagoYT/FNF-JS-Engine/issues/359) to see if the issue is on there, if not, make an issue
+If you get an error while Compiling, go [here](https://github.com/ii5601/ii5601Engine/issues) to see if the issue is on there, if not, make an issue
+
+# Installing Mods from a Link (works on Android too)
+
+The mods menu now has an **INSTALL URL** button. Paste a link, tap **INSTALL** and the archive is downloaded and extracted into your mods folder automatically — no file manager and no manual unzipping.
+
+Supported links:
+
+- direct `.zip` downloads;
+- GitHub repository or release pages (the latest release `.zip` asset is used);
+- GameBanana mod pages (`https://gamebanana.com/mods/<id>`).
+
+On Android the button sits at the top right of the mods menu. Copy the link in your browser first, then tap **PASTE** in the installer and **INSTALL** — this also works when no mods are installed yet.
+
+# Android notes
+
+- Mods, `modsList.txt` and downloads are stored in writable app storage (`lime.system.System.applicationStorageDirectory`), because the APK itself is read-only.
+- `MODS_ALLOWED` and `HSCRIPT_ALLOWED` are enabled on mobile. Lua scripts, videos and Discord RPC stay desktop-only for now because their libraries are not bundled for Android.
+- Touch gameplay is supported by a virtual on-screen controller. Open **Options → Controls → Pad Settings** to turn it on/off, switch between visible arrow buttons and invisible hitboxes, change opacity and size, hide the menu buttons, or drag the buttons to a new layout. The same pad moves through menus (direction buttons + accept/back), and the pause button opens the pause menu during a song.
+- The pad is enabled by default on Android and disabled by default on desktop; desktop builds can enable it for testing. If the pad is turned off on a touch-only device, tap the screen with two fingers at the same time to bring it back.
+
+# Psych Engine base
+
+ii5601 Engine is based on **Psych Engine 0.6.3** (shown on the main menu). Moving the whole base to the latest Psych Engine release would be a large manual merge — every JS Engine addition (menus, editors, shader code) sits on top of the 0.6.3 API, so it cannot be swapped in safely without rewriting those systems. What *is* checked automatically is ii5601 Engine's own version, using `THECHANGELOG.md` at launch.
+
+When building, always install the exact dependency set from `.hxpkg` (`haxelib run hxpkg install`). In particular the custom `flixel-JS-Engine` fork is required; a stock flixel install fails with errors like `FlxCamera has no field addShader`.
 
 ## Customization:
 
 if you wish to disable things like *Lua Scripts* or *Video Cutscenes*, you can read over to `Project.hxp`
 
-inside `Project.hxp`, you will find several variables to customize JS Engine to your liking
+inside `Project.hxp`, you will find several variables to customize ii5601 Engine to your liking
 
 to start you off, disabling Videos should be simple, simply Delete the line `VIDEOS_ALLOWED.apply(this, true);` or comment it out by adding `//` behind the code block, like this: `// VIDEOS_ALLOWED.apply(this, true);`
 
@@ -99,8 +133,11 @@ same goes for *Lua Scripts*, comment out or delete the line with `LUA_ALLOWED.ap
 
 # Contributors
 
-@JordanSantiagoYT (of course)
-- He's the owner... What do you think?
+@JordanSantiagoYT
+- Original creator of JS Engine, the base ii5601 Engine is built on.
+
+@ii5601
+- Owner and maintainer of ii5601 Engine.
 
 @TheStinkern
 - Small coder
@@ -112,11 +149,11 @@ same goes for *Lua Scripts*, comment out or delete the line with `LUA_ALLOWED.ap
 - Does pull requests
 
 @PatoFlamejanteTV
-- Small coding, also made a PDF guide for JS Engine.
+- Small coding, also made a PDF guide for ii5601 Engine.
 
-### The rest of the lovely contributors on GitHub! (Psych and JS Engine)
-<a href="https://github.com/JordanSantiagoYT/FNF-JS-Engine/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=JordanSantiagoYT/FNF-JS-Engine" />
+### The rest of the lovely contributors on GitHub! (Psych and ii5601 Engine)
+<a href="https://github.com/ii5601/ii5601Engine/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=ii5601/ii5601Engine" />
 </a>
 
 Made with [contrib.rocks](https://contrib.rocks).

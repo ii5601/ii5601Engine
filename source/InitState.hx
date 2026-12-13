@@ -32,6 +32,9 @@ class InitState extends FlxState {
         // ClientPrefs.loadDefaultKeys();
 		ClientPrefs.loadPrefs();
 
+		// Virtual controller for touch devices (also available for testing on desktop).
+		backend.MobileControls.init();
+
         /*
         #if ACHIEVEMNTS_ALLOWED
         Achievements.init();

@@ -849,11 +849,63 @@ class Paths
     return null;
   }
 
+  /**
+   * On Android the game directory inside the APK is read-only, so mods and
+   * downloaded files have to live in the app's writable documents folder.
+   * On desktop this stays relative so existing setups keep working.
+   */
+  public static var mobileRoot(get, never):String;
+
+  static function get_mobileRoot():String
+  {
+    #if mobile
+    // Application storage is always writable, even with Android scoped
+    // storage, so it is the safest place for mods.
+    var root:String = lime.system.System.applicationStorageDirectory;
+    if (root == null || root.length < 1) root = lime.system.System.documentsDirectory;
+    if (root == null || root.length < 1) root = '.';
+    if (root.charAt(root.length - 1) != '/') root += '/';
+    return root + 'ii5601Engine/';
+    #else
+    return './';
+    #end
+  }
+
+  /** Creates the writable folders used by mods/downloads on first launch. */
+  public static function initMobileStorage():Void
+  {
+    #if mobile
+    try
+    {
+      final root:String = mobileRoot;
+      for (folder in [root, root + 'mods', root + 'downloads', root + 'screenshots'])
+      {
+        if (!FileSystem.exists(folder)) FileSystem.createDirectory(folder);
+      }
+    }
+    catch (e:Dynamic) trace('Could not create mobile storage folders: $e');
+    #end
+  }
+
   #if MODS_ALLOWED
   // Loads mods.
-  inline static public function mods(key:String = '')
+  static public function mods(key:String = '')
   {
+    #if mobile
+    return mobileRoot + 'mods/' + key;
+    #else
     return 'mods/' + key;
+    #end
+  }
+
+  // The modsList.txt file has to follow the mods folder as well.
+  static public function getModsListPath():String
+  {
+    #if mobile
+    return mobileRoot + 'modsList.txt';
+    #else
+    return 'modsList.txt';
+    #end
   }
 
   // Loads fonts in mods/fonts.
@@ -943,7 +995,7 @@ class Paths
       var fileToCheck:String = mods(mod + '/' + key);
       if (FileSystem.exists(fileToCheck)) return fileToCheck;
     }
-    return 'mods/' + key;
+    return Paths.mods(key);
   }
 
   public static function getBackupFilePath(songPath:String, diff:String):String

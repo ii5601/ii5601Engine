@@ -21,19 +21,46 @@ class InitState extends FlxState {
 
         // -- SETTINGS -- //
 
-		FlxG.save.bind('funkin', CoolUtil.getSavePath());
-
-		trace('save status: ${FlxG.save.status}');
+		try
+		{
+			FlxG.save.bind('funkin', CoolUtil.getSavePath());
+			trace('save status: ${FlxG.save.status}');
+		}
+		catch (e:Dynamic)
+		{
+			CrashHandler.recordDiagnostic("InitState: save binding failed", e);
+		}
 
 		FlxG.fixedTimestep = false;
 
-		PlayerSettings.init();
+		try
+		{
+			PlayerSettings.init();
+		}
+		catch (e:Dynamic)
+		{
+			CrashHandler.recordDiagnostic("InitState: PlayerSettings.init failed", e);
+		}
 
         // ClientPrefs.loadDefaultKeys();
-		ClientPrefs.loadPrefs();
+		try
+		{
+			ClientPrefs.loadPrefs();
+		}
+		catch (e:Dynamic)
+		{
+			CrashHandler.recordDiagnostic("InitState: ClientPrefs.loadPrefs failed", e);
+		}
 
 		// Virtual controller for touch devices (also available for testing on desktop).
-		backend.MobileControls.init();
+		try
+		{
+			backend.MobileControls.init();
+		}
+		catch (e:Dynamic)
+		{
+			CrashHandler.recordDiagnostic("InitState: MobileControls.init failed", e);
+		}
 
         /*
         #if ACHIEVEMNTS_ALLOWED
@@ -43,11 +70,18 @@ class InitState extends FlxState {
 
         // -- MODS -- //
 
-		#if MODS_ALLOWED
-		Mods.pushGlobalMods();
-		#end
-		// Just to load a mod on start up if ya got one. For mods that change the menu music and bg
-		Mods.loadTopMod();
+		try
+		{
+			#if MODS_ALLOWED
+			Mods.pushGlobalMods();
+			#end
+			// Just to load a mod on start up if ya got one. For mods that change the menu music and bg
+			Mods.loadTopMod();
+		}
+		catch (e:Dynamic)
+		{
+			CrashHandler.recordDiagnostic("InitState: mods initialization failed", e);
+		}
 
         // -- -- -- //
 

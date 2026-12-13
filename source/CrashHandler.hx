@@ -17,6 +17,34 @@ class CrashHandler
 {
 	public static var errorMessage:String = "";
 
+	public static function recordDiagnostic(title:String, error:Dynamic):Void
+	{
+		var stackText:String = "";
+		try
+		{
+			for (item in CallStack.exceptionStack())
+				stackText += Std.string(item) + '\n';
+		}
+		catch (e:Dynamic) {}
+
+		final diagnostic:String = '$title: $error\n$stackText';
+		Sys.println(diagnostic);
+
+		#if mobile
+		try
+		{
+			final root:String = lime.system.System.applicationStorageDirectory;
+			if (root != null && root.length > 0)
+			{
+				final dir:String = root + '/crash';
+				if (!FileSystem.exists(dir)) FileSystem.createDirectory(dir);
+				File.saveContent(dir + '/ii5601Engine_startup.log', diagnostic);
+			}
+		}
+		catch (e:Dynamic) {}
+		#end
+	}
+
 	static final __superCoolErrorMessagesArray:Array<String> = [
 		"A fatal error has occ- wait what?",
 		"missigno.",
@@ -202,7 +230,38 @@ class CrashHandler
 	}
 
 	private static function onError(message:Dynamic):Void
-		throw Std.string(message);
+	{
+		final text:String = Std.string(message);
+		var stackText:String = "";
+		try
+		{
+			for (item in CallStack.exceptionStack())
+				stackText += Std.string(item) + '\n';
+		}
+		catch (e:Dynamic) {}
+
+		final diagnostic:String = 'Critical native error: $text\n$stackText';
+		Sys.println(diagnostic);
+
+		#if mobile
+		try
+		{
+			final root:String = lime.system.System.applicationStorageDirectory;
+			if (root != null && root.length > 0)
+			{
+				final dir:String = root + '/crash';
+				if (!FileSystem.exists(dir)) FileSystem.createDirectory(dir);
+				final path:String = dir + '/ii5601Engine_critical.log';
+				File.saveContent(path, diagnostic);
+				Sys.println('Critical crash dump: $path');
+			}
+		}
+		catch (e:Dynamic) Sys.println('Could not save critical crash dump: $e');
+		lime.system.System.exit(1);
+		#else
+		throw text;
+		#end
+	}
 }
 
 @:access(CrashHandler)

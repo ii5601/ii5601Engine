@@ -323,7 +323,7 @@ jobs:
           haxelib run hxpkg install --force
       - name: Setup Android SDK/NDK
         run: |
-          lime setup android --accept-licenses
+          haxelib run lime setup android --accept-licenses
       - name: Compile
         run: |
           rm -f assets/preload/gameRenders/renderlol.bat

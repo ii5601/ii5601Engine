@@ -178,3 +178,27 @@ jobs:
           body: ${{ steps.build_body.outputs.body }}
           generate_release_notes: true
           overwrite: true
+
+  release-android:
+    name: Release androidBuild
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Android artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: androidBuild
+          path: build
+
+      - name: Upload APK to GitHub Release
+        uses: svenstaro/upload-release-action@2.5.0
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          tag: ${{ env.TAG_NAME }}
+          file: build/*.apk
+          asset_name: ii5601Engine-android.apk
+          draft: true
+          prerelease: ${{ github.event.inputs.prerelease == 'true' }}
+          body: ${{ steps.build_body.outputs.body }}
+          generate_release_notes: true
+          overwrite: true

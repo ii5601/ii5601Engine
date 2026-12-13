@@ -51,6 +51,17 @@ class PlayState extends MusicBeatState
 	private var singAnimations:Array<String> = ['singLEFT', 'singDOWN', 'singUP', 'singRIGHT'];
 
 	public static var instance:PlayState;
+
+	#if LUA_ALLOWED
+	static final LUA_FUNCTION_CONTINUE:Dynamic = FunkinLua.Function_Continue;
+	static final LUA_FUNCTION_STOP:Dynamic = FunkinLua.Function_Stop;
+	static final LUA_FUNCTION_STOP_LUA:Dynamic = FunkinLua.Function_StopLua;
+	#else
+	static final LUA_FUNCTION_CONTINUE:Dynamic = 0;
+	static final LUA_FUNCTION_STOP:Dynamic = 1;
+	static final LUA_FUNCTION_STOP_LUA:Dynamic = 2;
+	#end
+
 	public static var STRUM_X:Float = 48;
 	public static var STRUM_X_MIDDLESCROLL:Float = -278;
 
@@ -1736,7 +1747,7 @@ class PlayState extends MusicBeatState
 		inCutscene = false;
 		final ret:Dynamic = callOnLuas('onStartCountdown');
 
-		if(ret != FunkinLua.Function_Stop) {
+		if(ret != LUA_FUNCTION_STOP) {
 			if (skipCountdown || startOnTime > 0) skipArrowStartTween = true;
 
 			generateStaticArrows(0);
@@ -2625,7 +2636,7 @@ class PlayState extends MusicBeatState
 
 	function eventNoteEarlyTrigger(event:EventNote):Float {
 		var returnedValue:Null<Float> = callOnLuas('eventEarlyTrigger', [event.event, event.value1, event.value2, event.strumTime], [], [0]);
-		if(returnedValue != null && returnedValue != 0 && returnedValue != FunkinLua.Function_Continue) {
+		if(returnedValue != null && returnedValue != 0 && returnedValue != LUA_FUNCTION_CONTINUE) {
 			return returnedValue;
 		}
 
@@ -2994,7 +3005,7 @@ class PlayState extends MusicBeatState
 		if (controls.PAUSE && startedCountdown && canPause && !heyStopTrying)
 		{
 			final ret:Dynamic = callOnLuas('onPause', [], false);
-			if(ret != FunkinLua.Function_Stop)
+			if(ret != LUA_FUNCTION_STOP)
 				openPauseMenu();
 		}
 
@@ -3417,7 +3428,7 @@ class PlayState extends MusicBeatState
 		{
 			final ret:Dynamic = callOnLuas('onGameOver', [], false);
 			stagesFunc(function(stage:BaseStage) stage.onGameOver());
-			if(ret != FunkinLua.Function_Stop) {
+			if(ret != LUA_FUNCTION_STOP) {
 				boyfriend.stunned = true;
 				deathCounter++;
 
@@ -3964,12 +3975,16 @@ class PlayState extends MusicBeatState
 			case 'Set Property':
 				try
 				{
+					#if LUA_ALLOWED
 					final split:Array<String> = value1.split('.');
 					if(split.length > 1) {
 						FunkinLua.setVarInArray(FunkinLua.getPropertyLoopThingWhatever(split), split[split.length-1], value2);
 					} else {
 						FunkinLua.setVarInArray(this, value1, value2);
 					}
+					#else
+					Reflect.setProperty(this, value1, value2);
+					#end
 				}
 				catch(e:Dynamic)
 				{
@@ -4226,7 +4241,7 @@ class PlayState extends MusicBeatState
 		#end
 
 		final ret:Dynamic = callOnLuas('onEndSong', [], true);
-		if(ret != FunkinLua.Function_Stop && !transitioning) {
+		if(ret != LUA_FUNCTION_STOP && !transitioning) {
 			if (!cpuControlled && !playerIsCheating && ClientPrefs.safeFrames <= 10)
 			{
 				var percent:Float = ratingPercent;
@@ -5728,7 +5743,7 @@ class PlayState extends MusicBeatState
 	#end
 
 	public function callOnLuas(event:String, args:Array<Dynamic> = null, ignoreStops = true, exclusions:Array<String> = null, excludeValues:Array<Dynamic> = null):Dynamic {
-		var returnVal = FunkinLua.Function_Continue;
+		var returnVal = LUA_FUNCTION_CONTINUE;
 		#if LUA_ALLOWED
 		if(args == null) args = [];
 		if(exclusions == null) exclusions = [];
@@ -5739,10 +5754,10 @@ class PlayState extends MusicBeatState
 				continue;
 
 			final myValue = script.call(event, args);
-			if(myValue == FunkinLua.Function_StopLua && !ignoreStops)
+			if(myValue == LUA_FUNCTION_STOP_LUA && !ignoreStops)
 				break;
 
-			if(myValue != null && myValue != FunkinLua.Function_Continue) {
+			if(myValue != null && myValue != LUA_FUNCTION_CONTINUE) {
 				returnVal = myValue;
 			}
 		}
@@ -5783,7 +5798,7 @@ class PlayState extends MusicBeatState
 		if (badHit) missRecalcsPerFrame += 1;
 
 		final ret:Dynamic = callOnLuas('onRecalculateRating');
-		if (ret != FunkinLua.Function_Stop)
+		if (ret != LUA_FUNCTION_STOP)
 		{
 			if (totalPlayed < 1) // Prevent divide by 0
 				ratingName = '?';

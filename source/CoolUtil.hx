@@ -568,7 +568,11 @@ class CoolUtil
 	{
 		final game = PlayState.instance;
 		if (game == null) return null;
-		return game.getLuaObject(name) ?? Reflect.getProperty(game, name);
+		#if LUA_ALLOWED
+		final luaObject:Dynamic = game.getLuaObject(name);
+		if (luaObject != null) return luaObject;
+		#end
+		return Reflect.getProperty(game, name);
 	}
 
 	/** Quick Function to Fix Save Files for Flixel 5

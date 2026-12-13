@@ -324,11 +324,17 @@ jobs:
 
           haxelib install lime 8.1.2 --quiet
 
-          OFFICIAL_LIME="$HOME/haxelib/lime/8,1,2"
+          OFFICIAL_LIME_NDLL=$(find "$HOME/haxelib/lime" -type f -name 'liblime-64.so' -printf '%h\n' 2>/dev/null | head -1)
+          if [ -z "$OFFICIAL_LIME_NDLL" ]; then
+            echo "Official Lime Android NDLL binaries were not found"
+            find "$HOME/haxelib/lime" -maxdepth 4 -type f | sort | grep '/Android/' || true
+            exit 1
+          fi
+
           CUSTOM_LIME="$GITHUB_WORKSPACE/.haxelib/lime/git"
           mkdir -p "$CUSTOM_LIME/ndll/Android"
-          cp -f "$OFFICIAL_LIME/ndll/Android/"*.so "$CUSTOM_LIME/ndll/Android/"
-          cp -f "$OFFICIAL_LIME/ndll/Android/"*.so.hash "$CUSTOM_LIME/ndll/Android/"
+          cp -f "$OFFICIAL_LIME_NDLL/"*.so "$CUSTOM_LIME/ndll/Android/"
+          cp -f "$OFFICIAL_LIME_NDLL/"*.so.hash "$CUSTOM_LIME/ndll/Android/"
           ls -l "$CUSTOM_LIME/ndll/Android/liblime-64.so"
       - name: Compile hxcpp
         run: |

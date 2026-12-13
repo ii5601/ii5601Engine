@@ -321,9 +321,9 @@ class Project extends HXProject
 		// Should be true only on web builds.
 		// Enabling embedding and preloading is required to preload assets properly.
 		// EMBED_ASSETS.apply(this, isWeb());
-		// Preloading every asset is fine on desktop but can exhaust Android's
-		// native heap during startup. Mobile loads packaged assets on demand.
-		PRELOAD_ALL.apply(this, (isDesktop() || isWeb()));
+		// Keep the PRELOAD_ALL define enabled for compatible LoadingState code;
+		// configureAssets independently disables eager library preloading on mobile.
+		PRELOAD_ALL.apply(this, true);
 
 		// Should be true except on MacOS.
 		// File drop doesn't work there.
@@ -524,7 +524,7 @@ class Project extends HXProject
 	function configureAssets()
 	{
 		var exclude = EXCLUDE_ASSETS.concat(isWeb() ? EXCLUDE_ASSETS_WEB : EXCLUDE_ASSETS_NATIVE);
-		var shouldPreload = PRELOAD_ALL.isEnabled(this);
+		var shouldPreload = PRELOAD_ALL.isEnabled(this) && !isMobile();
 		var shouldEmbed = EMBED_ASSETS.isEnabled(this);
 
 		if (shouldEmbed)

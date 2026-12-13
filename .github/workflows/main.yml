@@ -394,6 +394,16 @@ jobs:
 
           rm -f assets/preload/gameRenders/renderlol.bat
           haxelib run lime build android -D ${{ inputs.buildFlags || 'GITHUB_BUILD' }} -final
+
+          mkdir -p build/android-release
+          APK=$(find build/release/android/bin -type f -name '*.apk' -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -1 | cut -d' ' -f2-)
+          if [ -z "$APK" ] || [ ! -f "$APK" ]; then
+            echo "No APK found under build/release/android/bin"
+            find build/release/android/bin -maxdepth 6 -type f | sort | grep '\.apk$' || true
+            exit 1
+          fi
+          cp -f "$APK" build/android-release/ii5601Engine-android.apk
+          ls -lh "$APK" build/android-release/ii5601Engine-android.apk
       - name: Clear Previous Cache
         uses: actions/github-script@main
         with:
@@ -433,4 +443,4 @@ jobs:
         uses: actions/upload-artifact@main
         with:
           name: androidBuild
-          path: build/release/android/bin
+          path: build/android-release

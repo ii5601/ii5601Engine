@@ -321,6 +321,23 @@ jobs:
           haxelib setup ~/haxelib
           haxelib install hxpkg --quiet
           haxelib run hxpkg install --force
+
+          haxelib install lime 8.1.2 --quiet
+
+          OFFICIAL_LIME="$HOME/haxelib/lime/8,1,2"
+          CUSTOM_LIME="$GITHUB_WORKSPACE/.haxelib/lime/git"
+          mkdir -p "$CUSTOM_LIME/ndll/Android"
+          cp -f "$OFFICIAL_LIME/ndll/Android/"*.so "$CUSTOM_LIME/ndll/Android/"
+          cp -f "$OFFICIAL_LIME/ndll/Android/"*.so.hash "$CUSTOM_LIME/ndll/Android/"
+          ls -l "$CUSTOM_LIME/ndll/Android/liblime-64.so"
+      - name: Compile hxcpp
+        run: |
+          cd .haxelib/hxcpp/git/tools/run
+          haxe compile.hxml
+          cd ..
+          cd ./hxcpp
+          haxe compile.hxml
+          cd ../../../..
       - name: Setup Android SDK/NDK
         run: |
           SDK_ROOT="/usr/local/lib/android/sdk"

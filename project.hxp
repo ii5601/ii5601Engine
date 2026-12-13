@@ -499,7 +499,8 @@ class Project extends HXProject
 		addHaxelib('funkin.vis');
 		addHaxelib('flixel-animate'); // Texture atlas rendering
 		setHaxedef("flixel_animate");
-		addHaxelib('hxnativefiledialog');
+		if (isDesktop())
+			addHaxelib('hxnativefiledialog');
 		addHaxelib('tjson');
 
 		if (isDesktop() && DISCORD_ALLOWED.isEnabled(this))

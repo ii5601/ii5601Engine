@@ -343,6 +343,23 @@ jobs:
           cp -f "$OFFICIAL_LIME_NDLL/"*.so "$CUSTOM_LIME/ndll/Android/"
           cp -f "$OFFICIAL_LIME_NDLL/"*.so.hash "$CUSTOM_LIME/ndll/Android/"
           ls -l "$CUSTOM_LIME/ndll/Android/liblime-64.so"
+
+          haxelib install format --quiet
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path(".haxelib/lime/git/tools/platforms/AndroidPlatform.hx")
+          s = p.read_text()
+          marker = "\t\t\t// ii5601: copy NDK libc++ shared runtime for this ABI\n"
+          if marker not in s:
+              needle = "\t\t\tfor (ndll in project.ndlls)\n\t\t\t{\n\t\t\t\tProjectHelper.copyLibrary(project, ndll, \"Android\", \"lib\", suffix, path, project.debug, \".so\");\n\t\t\t}\n"
+              insert = needle + marker + "\t\t\t{\n\t\t\t\tvar ndkRoot = Sys.getEnv(\"ANDROID_NDK_ROOT\");\n\t\t\t\tvar hostDir = \"linux-x86_64\";\n\t\t\t\tvar libcxxPath:String = null;\n\t\t\t\tif (architecture == Architecture.ARM64) libcxxPath = ndkRoot + \"/toolchains/llvm/prebuilt/\" + hostDir + \"/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so\";\n\t\t\t\telse if (architecture == Architecture.ARMV7) libcxxPath = ndkRoot + \"/toolchains/llvm/prebuilt/\" + hostDir + \"/sysroot/usr/lib/arm-linux-androideabi/libc++_shared.so\";\n\t\t\t\telse if (architecture == Architecture.X64) libcxxPath = ndkRoot + \"/toolchains/llvm/prebuilt/\" + hostDir + \"/sysroot/usr/lib/x86_64-linux-android/libc++_shared.so\";\n\t\t\t\telse if (architecture == Architecture.X86) libcxxPath = ndkRoot + \"/toolchains/llvm/prebuilt/\" + hostDir + \"/sysroot/usr/lib/i686-linux-android/libc++_shared.so\";\n\t\t\t\tif (libcxxPath != null && FileSystem.exists(libcxxPath)) {\n\t\t\t\t\tSystem.mkdir(path);\n\t\t\t\t\tFile.copy(libcxxPath, path + \"/libc++_shared.so\");\n\t\t\t\t}\n\t\t\t}\n"
+              if needle not in s:
+                  raise SystemExit("AndroidPlatform copyLibrary block not found")
+              p.write_text(s.replace(needle, insert))
+          PY
+
+          cd .haxelib/lime/git/tools
+          haxe tools.hxml
       - name: Compile hxcpp
         run: |
           cd .haxelib/hxcpp/git/tools/run

@@ -524,7 +524,8 @@ class Project extends HXProject
 	function configureAssets()
 	{
 		var exclude = EXCLUDE_ASSETS.concat(isWeb() ? EXCLUDE_ASSETS_WEB : EXCLUDE_ASSETS_NATIVE);
-		var shouldPreload = PRELOAD_ALL.isEnabled(this) && !isMobile();
+		final mobileTarget:Bool = isAndroid() || isIOS();
+		var shouldPreload = PRELOAD_ALL.isEnabled(this) && !mobileTarget;
 		var shouldEmbed = EMBED_ASSETS.isEnabled(this);
 
 		if (shouldEmbed)
@@ -537,7 +538,7 @@ class Project extends HXProject
 		}
 
 		// Default asset library
-		var shouldPreloadDefault = !isMobile();
+		var shouldPreloadDefault = !mobileTarget;
 		addAssetLibrary("default", shouldEmbed, shouldPreloadDefault);
 		addAssetPath("assets/preload", "assets", "default", ["*"], exclude, shouldEmbed);
 

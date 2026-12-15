@@ -1,157 +1,180 @@
 package options;
 
-import Controls;
-import flixel.graphics.FlxGraphic;
-import flixel.input.keyboard.FlxKey;
-import openfl.Lib;
-import openfl.display.Stage;
+import objects.Character;
 
 class GraphicsSettingsSubState extends BaseOptionsMenu
 {
-  public function new()
-  {
-    title = 'Graphics';
-    rpcTitle = 'Graphics Settings Menu'; // for Discord Rich Presence
+	var antialiasingOption:Int;
+	var boyfriend:Character = null;
+	#if windows
+	var initialFullscreenMode:String = null;
+	#end
 
-    // I'd suggest using "Low Quality" as an example for making your own option since it is the simplest here
-    final option:Option = new Option('Low Quality', // Name
-      'If checked, disables some background details,\ndecreases loading times and improves performance.', // Description
-      'lowQuality', // Save data variable name
-      'bool', // Variable type
-      false); // Default value
-    addOption(option);
-    option.onChange = onChangeLowQuality;
+	public function new()
+	{
+		title = Language.getPhrase('options.menus.graphics.title', Language.getPhrase('graphics_menu', 'Graphics Settings'));
+		rpcTitle = Language.getPhrase('options.menus.graphics.presence', 'Graphics Settings Menu'); // for Discord Rich Presence
+		#if windows
+		initialFullscreenMode = ClientPrefs.data.fullscreenMode;
+		#end
 
-    final option:Option = new Option('Anti-Aliasing', 'If unchecked, disables anti-aliasing, increases performance\nat the cost of sharper visuals.',
-      'globalAntialiasing', 'bool', true);
-    option.showBoyfriend = true;
-    option.onChange = onChangeAntiAliasing; // Changing onChange is only needed if you want to make a special interaction after it changes the value
-    addOption(option);
+		boyfriend = new Character(840, 170, 'bf', true);
+		boyfriend.setGraphicSize(Std.int(boyfriend.width * 0.75));
+		boyfriend.updateHitbox();
+		boyfriend.dance();
+		boyfriend.animation.finishCallback = function(name:String) boyfriend.dance();
+		boyfriend.visible = false;
 
-    final option:Option = new Option('Shaders', // Name
-      'If unchecked, disables shaders.\nIt\'s used for some visual effects, and also CPU intensive for weaker PCs.', // Description
-      'shaders', // Save data variable name
-      'bool', // Variable type
-      true); // Default value
-    addOption(option);
+		// I'd suggest using "Low Quality" as an example for making your own option since it is the simplest here
+		var option:Option = new Option('Low Quality', // Name
+			'If checked, disables some background details,\ndecreases loading times and improves performance.', // Description
+			'lowQuality', // Save data variable name
+			BOOL); // Variable type
+		addOption(option);
 
-    final option:Option = new Option('GPU Caching', // Name
-      "If checked, allows the GPU to be used for caching textures, decreasing RAM usage.\nDon't turn this on if you have a shitty Graphics Card.", // Description
-      'cacheOnGPU', 'bool', false); // Don't turn this on by default
-    addOption(option);
+		var option:Option = new Option('Anti-Aliasing', 'If unchecked, disables anti-aliasing, increases performance\nat the cost of sharper visuals.',
+			'antialiasing', BOOL);
+		option.onChange = onChangeAntiAliasing; // Changing onChange is only needed if you want to make a special interaction after it changes the value
+		addOption(option);
+		antialiasingOption = optionsArray.length - 1;
 
-    final option:Option = new Option('Automatic Note Spawn Time', // Name
-      "If checked, the Notes' spawn time will instead depend on the scroll speed. \nUseful if you don't want notes just spawning out of thin air. \nNOTE: Disable this if you use Lua Extra Keys!!", // Description
-      'dynamicSpawnTime', // Save data variable name
-      'bool', // Variable type
-      true); // Default value
-    addOption(option);
+		var option:Option = new Option('Shaders', // Name
+			"If unchecked, disables shaders.\nIt's used for some visual effects, and also CPU intensive for weaker " + Main.platform + ".", // Description
+			'shaders', BOOL);
+		addOption(option);
 
-    final option:Option = new Option('Note Spawn Time', // Name
-      'Changes how early/close a note needs to be before it appears on screen.', // Description
-      'noteSpawnTime', // Save data variable name
-      'float', // Variable type
-      1); // Default value
-    option.scrollSpeed = 2;
-    option.minValue = 0.01;
-    option.maxValue = 10;
-    option.changeValue = 0.1;
-    option.displayFormat = '%vX';
-    addOption(option);
+		var option:Option = new Option('Color Accessibility', "Select several options according to your color blindness disorder.", 'colorblindMode', STRING, [
+			'None',
+			'Protanopia',
+			'Protanomaly',
+			'Deuteranopia',
+			'Deuteranomaly',
+			'Tritanopia',
+			'Tritanomaly',
+			'Achromatopsia',
+			'Achromatomaly'
+		]);
+		option.onChange = () ->
+		{
+			ClientPrefs.saveSettings();
+			shaders.ColorblindFilter.UpdateColors();
+		};
+		addOption(option);
 
-    // The "Memory Leaks" meme is dead...
+		var option:Option = new Option('Hardware Acceleration', // Name
+			"If enabled, stores compatible images directly on the GPU to reduce RAM usage and improve rendering stability, especially on Android.\nRecommended for most devices.", // Description
+			'cacheOnGPU', BOOL);
+		addOption(option);
 
-    #if desktop
-    // different res cant really be done on browser lol
-    final option:Option = new Option('Resolution: ', "What resolution do you want the game to run in?", 'resolution', 'string', '1280x720',
-      // 9p,     18p,    36p, 	   72p,       120p,      144p,      270p       360p,      540p,      720p,       1080p (HD),  1440p (FHD),  2160p (UHD, 4K) yeah i went a bit too far with these
-      [
-        '16x9',
-        '32x18',
-        '64x36',
-        '128x72',
-        '214x120',
-        '256x144',
-        '480x270',
-        '640x360',
-        '960x540',
-        '1280x720',
-        '1920x1080',
-        '2560x1440',
-        '3840x2160'
-      ]);
-    addOption(option);
-    option.onChange = onChangeResolution;
-    #end
+		var option:Option = new Option('FPS Counter Mode', 'Choose how much performance info is shown in the top-left overlay.', 'fpsCounterMode', STRING, [
+			'Hidden',
+			'Visible No Background',
+			'Visible with Background',
+			'Basic Debug',
+			'Extended Debug'
+		]);
+		option.onChange = onChangeFPSCounterMode;
+		addOption(option);
 
-    final option:Option = new Option('Framerate', "Pretty self explanatory, isn't it?", 'framerate', 'int', 60);
-    addOption(option);
+		#if native
+		var option:Option = new Option('VSync',
+			'If checked, enables VSync, fixing screen tearing at the cost of capping FPS to the monitor refresh rate.\nRestart the game to fully apply it.',
+			'vsync', BOOL);
+		option.onChange = onChangeVSync;
+		addOption(option);
+		#end
 
-    option.scrollSpeed = 120;
-    option.minValue = 1;
-    option.maxValue = 1000;
-    option.displayFormat = '%v FPS';
-    option.onChange = onChangeFramerate;
+		#if !html5 // Apparently other framerates isn't correctly supported on Browser? Probably it has some V-Sync shit enabled by default, idk
+		var option:Option = new Option('Framerate Mode', 'Choose how the engine handles update/draw timing.\nPsych matches the classic engine behavior.',
+			'framerateMode', STRING, ClientPrefs.FRAMERATE_MODES);
+		option.onChange = onChangeFramerate;
+		addOption(option);
 
-    final option:Option = new Option('Uncapped Framerate', 'If checked, the game runs as fast as your PC can go. Ignores the Framerate option.',
-      'uncappedFPS', 'bool', false);
-    option.onChange = onChangeFramerate;
-    addOption(option);
+		var option:Option = new Option('Uncap FPS',
+			'If checked, lets the renderer run as fast as possible while keeping updates bounded.\nUseful for high refresh displays, but it can increase battery/GPU usage.',
+			'uncapFramerate', BOOL);
+		option.onChange = onChangeFramerate;
+		addOption(option);
 
-    cameras = [FlxG.cameras.list[FlxG.cameras.list.length - 1]];
+		var option:Option = new Option('Framerate', "Pretty self explanatory, isn't it?", 'framerate', INT);
+		option.onChange = onChangeFramerate;
+		addOption(option);
 
-    super();
-  }
+		final refreshRate:Int = FlxG.stage.application.window.displayMode.refreshRate;
+		option.minValue = #if mobile 30 #else 60 #end;
+		option.maxValue = 240;
+		option.defaultValue = Std.int(FlxMath.bound(refreshRate, option.minValue, option.maxValue));
+		option.displayFormat = '%v FPS';
+		#end
 
-  function onChangeLowQuality()
-  {
-    FlxG.stage.quality = ClientPrefs.lowQuality ? LOW : BEST;
-  }
+		#if windows
+		var option:Option = new Option('Render Resolution',
+			'Sets the internal render resolution without resizing the window. Default uses native resolution.', 'windowResolution', STRING,
+			['Default', '960x540', '1280x720', '1600x900', '1920x1080', '2560x1440', '3840x2160']);
+		option.onChange = backend.WindowMode.applyRenderResolution;
+		addOption(option);
 
-  function onChangeAntiAliasing()
-  {
-    FlxSprite.defaultAntialiasing = ClientPrefs.globalAntialiasing;
+		var option:Option = new Option('Fullscreen Mode',
+			'Borderless is capped to 1080p for better shader performance. Borderless Fix uses native monitor resolution.', 'fullscreenMode', STRING,
+			['Borderless', 'Borderless Fix', 'Exclusive']);
+		addOption(option);
+		#end
 
-    for (basic in members)
-    {
-      final sprite:FlxSprite = Std.downcast(basic, FlxSprite);
-      if (sprite != null && !(sprite is FlxText))
-      {
-        sprite.antialiasing = ClientPrefs.globalAntialiasing;
-      }
-    }
-  }
+		super();
+		insert(1, boyfriend);
+	}
 
-  function onChangeFramerate()
-  {
-    var fps = (ClientPrefs.uncappedFPS ? 1000000 : ClientPrefs.framerate); //i mean hey, you're not realistically gonna see someone getting 1 million FPS. This is basically the int equivalent of infinite
-    FlxG.updateFramerate = fps;
-    FlxG.drawFramerate = fps;
-  }
+	function onChangeAntiAliasing()
+	{
+		for (sprite in members)
+		{
+			var sprite:FlxSprite = cast sprite;
+			if (sprite != null && (sprite is FlxSprite) && !(sprite is FlxText))
+			{
+				sprite.antialiasing = ClientPrefs.data.antialiasing;
+			}
+		}
+	}
 
-  function onChangeResolution()
-  {
-    #if desktop
-    final resolutionValue = cast(ClientPrefs.resolution, String); // Assuming 'clientprefs.resolution' holds the selected resolution
+	#if native
+	function onChangeVSync()
+	{
+		try
+		{
+			if (lime.app.Application.current != null
+				&& lime.app.Application.current.window != null
+				&& Reflect.hasField(lime.app.Application.current.window, 'vsync'))
+				Reflect.setProperty(lime.app.Application.current.window, 'vsync', ClientPrefs.getEffectiveVSync());
+		}
+		catch (_:Dynamic) {}
+	}
+	#end
 
-    if (resolutionValue != null)
-    {
-      final parts = resolutionValue.split('x');
+	function onChangeFPSCounterMode()
+	{
+		ClientPrefs.normalizeFPSCounterPrefs();
+		if (Main.fpsVar != null)
+			Main.fpsVar.applyPrefs();
+	}
 
-      if (parts.length == 2)
-      {
-        var width = Std.parseInt(parts[0]);
-        var height = Std.parseInt(parts[1]);
+	function onChangeFramerate()
+	{
+		ClientPrefs.applyFramePacing();
+	}
 
-        if (width != null && height != null)
-        {
-          CoolUtil.resetResScale(width, height);
-          FlxG.resizeGame(width, height);
-          lime.app.Application.current.window.width = width;
-          lime.app.Application.current.window.height = height;
-        }
-      }
-    }
-    #end
-  }
+	override function changeSelection(change:Int = 0)
+	{
+		super.changeSelection(change);
+		boyfriend.visible = (antialiasingOption == curSelected);
+	}
+
+	override function destroy()
+	{
+		#if windows
+		if (initialFullscreenMode != ClientPrefs.data.fullscreenMode && backend.WindowMode.isFullscreen())
+			backend.WindowMode.reapplyFullscreenPreference();
+		#end
+		super.destroy();
+	}
 }
+

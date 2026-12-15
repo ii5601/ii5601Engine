@@ -1,9 +1,9 @@
 package shaders;
 
-import backend.FlxFixedShader;
 import openfl.display.BitmapData;
 import openfl.display.ShaderParameter;
 import openfl.display.ShaderParameterType;
+import openfl.utils.Assets;
 
 typedef Light =
 {
@@ -12,7 +12,7 @@ typedef Light =
 	var radius:Float;
 }
 
-class RainShader extends FlxFixedShader
+class RainShader extends FlxShader
 {
 	@:glVertexHeader('
 		  // normalized screen coord
@@ -31,13 +31,13 @@ class RainShader extends FlxFixedShader
 		  //   (0, 0) is the top left of the window
 		  //   (1, 1) is the bottom right of the window
 		  varying vec2 screenCoord;
-
+  
 		  // equals (FlxG.width, FlxG.height)
 		  uniform vec2 uScreenResolution;
-
+  
 		  // equals (camera.viewLeft, camera.viewTop, camera.viewRight, camera.viewBottom)
 		  uniform vec4 uCameraBounds;
-
+  
 		  // screen coord -> world coord conversion
 		  // returns world coord in px
 		  vec2 screenToWorld(vec2 screenCoord) {
@@ -49,7 +49,7 @@ class RainShader extends FlxFixedShader
 			  vec2 offset = vec2(left, top);
 			  return screenCoord * scale + offset;
 		  }
-
+  
 		  // world coord -> screen coord conversion
 		  // returns normalized screen coord
 		  vec2 worldToScreen(vec2 worldCoord) {
@@ -61,28 +61,27 @@ class RainShader extends FlxFixedShader
 			  vec2 offset = vec2(left, top);
 			  return (worldCoord - offset) / scale;
 		  }
-
+  
 		  // internally used to get the maximum `openfl_TextureCoordv`
 		  vec2 bitmapCoordScale() {
 			  return openfl_TextureCoordv / screenCoord;
 		  }
-
+  
 		  // internally used to compute bitmap coord
 		  vec2 screenToBitmap(vec2 screenCoord) {
 			  return screenCoord * bitmapCoordScale();
 		  }
-
+  
 		  // samples the frame buffer using a screen coord
 		  vec4 sampleBitmapScreen(vec2 screenCoord) {
 			  return texture2D(bitmap, screenToBitmap(screenCoord));
 		  }
-
+  
 		  // samples the frame buffer using a world coord
 		  vec4 sampleBitmapWorld(vec2 worldCoord) {
 			  return sampleBitmapScreen(worldToScreen(worldCoord));
 		  }
 	  ', true)
-
 	@:glFragmentSource("
 	  		#pragma header
 
@@ -353,15 +352,14 @@ class RainShader extends FlxFixedShader
 				gl_FragColor = vec4(color, 1);
 			}
 		")
-
 	static final MAX_LIGHTS:Int = 8;
 
 	public var lights:Array<
-	{
-		position:ShaderParameter<Float>,
-		color:ShaderParameter<Float>,
-		radius:ShaderParameter<Float>,
-	}>;
+		{
+			position:ShaderParameter<Float>,
+			color:ShaderParameter<Float>,
+			radius:ShaderParameter<Float>,
+		}>;
 
 	public var time(default, set):Float = 1;
 
@@ -459,51 +457,39 @@ class RainShader extends FlxFixedShader
 	}
 
 	/*override function __processGLData(source:String, storageType:String):Void
-	{
-		super.__processGLData(source, storageType);
-		if (storageType == 'uniform')
 		{
-			lights = [
-				for (i in 0...MAX_LIGHTS)
-				{
-					position: addFloatUniform('lights[$i].position', 2),
-					color: addFloatUniform('lights[$i].color', 3),
-					radius: addFloatUniform('lights[$i].radius', 1),
-				}
-			];
-		}
+			super.__processGLData(source, storageType);
+			if (storageType == 'uniform')
+			{
+				lights = [
+					for (i in 0...MAX_LIGHTS)
+					{
+						position: addFloatUniform('lights[$i].position', 2),
+						color: addFloatUniform('lights[$i].color', 3),
+						radius: addFloatUniform('lights[$i].radius', 1),
+					}
+				];
+			}
 	}*/
-
-	var _size:Array<Float> = [0, 0];
-	var _view:Array<Float> = [0, 0, 0, 0];
-
 	public function updateViewInfo(screenWidth:Float, screenHeight:Float, camera:FlxCamera):Void
 	{
-		_size[0] = screenWidth;
-		_size[1] = screenHeight;
-		uScreenResolution.value = _size;
-
-		_view[0] = camera.viewLeft;
-		_view[1] = camera.viewTop;
-		_view[2] = camera.viewRight;
-		_view[3] = camera.viewBottom;
-		uCameraBounds.value = _view;
+		uScreenResolution.value = [screenWidth, screenHeight];
+		uCameraBounds.value = [camera.viewLeft, camera.viewTop, camera.viewRight, camera.viewBottom];
 	}
 
 	/*override function __createGLProgram(vertexSource:String, fragmentSource:String):GLProgram
-	{
-	  try
-	  {
-		final res = super.__createGLProgram(vertexSource, fragmentSource);
-		return res;
-	  }
-	  catch (error)
-	  {
-		Log.warn(error); // prevent the app from dying immediately
-		return null;
-	  }
+		{
+		  try
+		  {
+			final res = super.__createGLProgram(vertexSource, fragmentSource);
+			return res;
+		  }
+		  catch (error)
+		  {
+			Log.warn(error); // prevent the app from dying immediately
+			return null;
+		  }
 	}*/
-
 	@:access(openfl.display.ShaderParameter)
 	function addFloatUniform(name:String, length:Int):ShaderParameter<Float>
 	{
@@ -518,3 +504,4 @@ class RainShader extends FlxFixedShader
 		return res;
 	}
 }
+

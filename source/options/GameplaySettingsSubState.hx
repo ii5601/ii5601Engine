@@ -1,157 +1,159 @@
 package options;
 
-import Controls;
-import flixel.graphics.FlxGraphic;
-import flixel.input.keyboard.FlxKey;
-
 class GameplaySettingsSubState extends BaseOptionsMenu
 {
-  public function new()
-  {
-    title = 'Gameplay Settings';
-    rpcTitle = 'Gameplay Settings Menu'; // for Discord Rich Presence
+	public function new()
+	{
+		title = Language.getPhrase('options.menus.gameplay.title', Language.getPhrase('gameplay_menu', 'Gameplay Settings'));
+		rpcTitle = Language.getPhrase('options.menus.gameplay.presence', 'Gameplay Settings Menu'); // for Discord Rich Presence
 
-    final option:Option = new Option('Controller Mode', 'Check this if you want to play with\na controller instead of using your Keyboard.', 'controllerMode',
-      'bool', false);
-    addOption(option);
+		// I'd suggest using "Downscroll" as an example for making your own option since it is the simplest here
+		var option:Option = new Option('Downscroll', // Name
+			'If checked, notes go Down instead of Up, simple enough.', // Description
+			'downScroll', // Save data variable name
+			BOOL); // Variable type
+		addOption(option);
 
-    // I'd suggest using "Downscroll" as an example for making your own option since it is the simplest here
-    final option:Option = new Option('Downscroll', // Name
-      'If checked, notes go Down instead of Up, simple enough.', // Description
-      'downScroll', // Save data finaliable name
-      'bool', // Variable type
-      false); // Default value
-    addOption(option);
+		var option:Option = new Option('Middlescroll', 'If checked, your notes get centered.', 'middleScroll', BOOL);
+		addOption(option);
 
-    final option:Option = new Option('Middlescroll', 'If checked, your notes get centered.', 'middleScroll', 'bool', false);
-    addOption(option);
+		var option:Option = new Option('Opponent Notes', 'If unchecked, opponent notes get hidden.', 'opponentStrums', BOOL);
+		addOption(option);
 
-    final option:Option = new Option('Opponent Notes', 'If unchecked, opponent notes get hidden.', 'opponentStrums', 'bool', true);
-    addOption(option);
+		var option:Option = new Option('Ghost Tapping', "If checked, you won't get misses from pressing keys\nwhile there are no notes able to be hit.",
+			'ghostTapping', BOOL);
+		addOption(option);
 
-    final option:Option = new Option('Ghost Tapping', "If checked, you won't get misses from pressing keys\nwhile there are no notes able to be hit.",
-      'ghostTapping', 'bool', true);
-    addOption(option);
+		var option:Option = new Option('Bad and Shit Break Combo',
+			"If checked, hitting Bad or Shit notes will break your combo\nand count as Combo Breaks instead of just Misses.", 'badShitBreakCombo', BOOL);
+		addOption(option);
 
-    final option:Option = new Option('Auto-Pause if Focus Lost', "If unchecked, the game won't pause when your game loses focus.", 'autoPause', 'bool', true);
-    addOption(option);
+		var option:Option = new Option('Auto Pause', "If checked, the game automatically pauses if the screen isn't on focus.", 'autoPause', BOOL);
+		addOption(option);
+		option.onChange = onChangeAutoPause;
 
-    final option:Option = new Option('Complex Accuracy', "If checked, accuracy is MS-based instead of rating-based.", 'complexAccuracy', 'bool', false);
-    addOption(option);
+		#if MODS_ALLOWED
+		var option:Option = new Option('Mod & Script Security',
+			'Optional protection that scans mod .lua/.hx scripts before they run.\nYou can still play normally and stay safer, but false positives may block some safe scripts.',
+			'modSecure', BOOL);
+		option.onChange = onChangeModSecurity;
+		addOption(option);
+		#end
 
-    final option:Option = new Option('Remove Perfect!! Judgement', "If checked, removes the Perfect judgement.", 'noMarvJudge', 'bool', false);
-    addOption(option);
+		#if windows
+		var option:Option = new Option('Windows GDI Effects',
+			'Allows Windows desktop GDI effects. Keep disabled unless you explicitly want mods to use them.', 'windowsGDIEffects', BOOL);
+		addOption(option);
+		option.onChange = onChangeWindowsGDIEffects;
+		#end
 
-    final option:Option = new Option('Disable Reset Button', "If checked, pressing Reset won't do anything.", 'noReset', 'bool', false);
-    addOption(option);
+		var option:Option = new Option('Pop Up Score',
+			"If unchecked, hitting notes won't make \"sick\", \"good\".. and combo popups\n(Useful for low end " + Main.platform + ").", 'popUpRating', BOOL);
+		addOption(option);
 
-    final option:Option = new Option('More Spammable Inputs', 'If checked, the input system is more spammable.', 'ezSpam', 'bool', false);
-    addOption(option);
+		var option:Option = new Option('Disable Reset Button', "If checked, pressing Reset won't do anything.", 'noReset', BOOL);
+		addOption(option);
 
-    final option:Option = new Option('Hitsound Volume', 'Funny notes does \"Tick!\" when you hit them."', 'hitsoundVolume', 'percent', 0);
-    addOption(option);
-    option.scrollSpeed = 1.6;
-    option.minValue = 0.0;
-    option.maxValue = 1;
-    option.changeValue = 0.1;
-    option.decimals = 1;
-    option.onChange = onChangeHitsoundVolume;
+		#if mobile
+		var option:Option = new Option('Game Over Vibration', "If checked, your device will vibrate at game over.", 'gameOverVibration', BOOL);
+		addOption(option);
+		option.onChange = onChangeVibration;
+		#end
 
-    final hitsoundList:Array<String> = Mods.mergeAllTextsNamed('sounds/hitsounds/list.txt');
-    if (hitsoundList.length > 0)
-    {
-      if (!hitsoundList.contains(ClientPrefs.hitsoundType)) ClientPrefs.hitsoundType = hitsoundList[0];
+		var option:Option = new Option('Sustains as One Note',
+			"If checked, Hold Notes can't be pressed if you miss,\nand count as a single Hit/Miss.\nUncheck this if you prefer the old Input System.",
+			'guitarHeroSustains', BOOL);
+		addOption(option);
 
-      final option:Option = new Option('Hitsound:', "What type of hitsound would you like?", 'hitsoundType', 'string', 'osu!mania', hitsoundList);
-      addOption(option);
-    }
+		var option:Option = new Option('Rating Offset',
+			'Changes how late/early you have to hit for a "flawless!!"\nHigher values mean you have to hit later.', 'ratingOffset', INT);
+		option.displayFormat = '%vms';
+		option.scrollSpeed = 20;
+		option.minValue = -30;
+		option.maxValue = 30;
+		addOption(option);
 
-    final option:Option = new Option('Rating Offset', 'Changes how late/early you have to hit for a "Sick!"\nHigher values mean you have to hit later.',
-      'ratingOffset', 'int', 0);
-    option.displayFormat = '%vms';
-    option.scrollSpeed = 20;
-    option.minValue = -30;
-    option.maxValue = 30;
-    addOption(option);
+		var option:Option = new Option('Use Flawless Rating', 'If checked, adds a tighter "Flawless!!" judgement above Sick.', 'useFlawlessRating', BOOL,
+			null, 'use_flawless_rating');
+		addOption(option);
 
-    final option:Option = new Option('Perfect! Hit Window', 'Changes the amount of time you have\nfor hitting a "Perfect!" in milliseconds.', 'perfectWindow',
-      'float', 22.0);
-    option.displayFormat = '%vms';
-    option.scrollSpeed = 15;
-    option.minValue = 1.0;
-    option.maxValue = ClientPrefs.sickWindow - 1.0;
-    addOption(option);
+		var option:Option = new Option('Over Accuracy',
+			'If checked, perfect play can push accuracy past 100%, up to 200% by the end of the song.', 'overAccuracy', BOOL, null,
+			'over_accuracy');
+		addOption(option);
 
-    final option:Option = new Option('Sick! Hit Window', 'Changes the amount of time you have\nfor hitting a "Sick!" in milliseconds.', 'sickWindow', 'float',
-      45.0);
-    option.displayFormat = '%vms';
-    option.scrollSpeed = 15;
-    option.minValue = ClientPrefs.perfectWindow + 1.0;
-    option.maxValue = ClientPrefs.goodWindow - 1.0;
-    addOption(option);
+		var option:Option = new Option('Flawless!! Hit Window', 'Changes the amount of time you have\nfor hitting a "Flawless!!" in milliseconds.',
+			'flawlessWindow', FLOAT);
+		option.displayFormat = '%vms';
+		option.scrollSpeed = 5;
+		option.minValue = 15.0;
+		option.maxValue = 25.0;
+		option.changeValue = 0.1;
+		option.selectableCondition = function() return ClientPrefs.data.useFlawlessRating;
+		addOption(option);
 
-    final option:Option = new Option('Good Hit Window', 'Changes the amount of time you have\nfor hitting a "Good" in milliseconds.', 'goodWindow', 'float',
-      90.0);
-    option.displayFormat = '%vms';
-    option.scrollSpeed = 30;
-    option.minValue = ClientPrefs.sickWindow + 1.0;
-    option.maxValue = ClientPrefs.badWindow - 1.0;
-    addOption(option);
+		var option:Option = new Option('Sick! Hit Window', 'Changes the amount of time you have\nfor hitting a "Sick!" in milliseconds.', 'sickWindow', FLOAT);
+		option.displayFormat = '%vms';
+		option.scrollSpeed = 15;
+		option.minValue = 15.0;
+		option.maxValue = 45.0;
+		option.changeValue = 0.1;
+		addOption(option);
 
-    final option:Option = new Option('Bad Hit Window', 'Changes the amount of time you have\nfor hitting a "Bad" in milliseconds.', 'badWindow', 'float',
-      135.0);
-    option.displayFormat = '%vms';
-    option.scrollSpeed = 60;
-    option.minValue = ClientPrefs.goodWindow + 1.0;
-    option.maxValue = 135.0;
-    addOption(option);
+		var option:Option = new Option('Good Hit Window', 'Changes the amount of time you have\nfor hitting a "Good" in milliseconds.', 'goodWindow', FLOAT);
+		option.displayFormat = '%vms';
+		option.scrollSpeed = 30;
+		option.minValue = 15.0;
+		option.maxValue = 90.0;
+		option.changeValue = 0.1;
+		addOption(option);
 
-    final option:Option = new Option('Safe Frames', 'Changes how many frames you have for\nhitting a note earlier or late.', 'safeFrames', 'float', 10);
-    option.scrollSpeed = 5;
-    option.minValue = 2;
-    option.maxValue = 20;
-    if (ClientPrefs.safeFrames > 10) option.displayFormat = '%v (Will not save)';
-    option.changeValue = 0.1;
-    addOption(option);
+		var option:Option = new Option('Bad Hit Window', 'Changes the amount of time you have\nfor hitting a "Bad" in milliseconds.', 'badWindow', FLOAT);
+		option.displayFormat = '%vms';
+		option.scrollSpeed = 60;
+		option.minValue = 15.0;
+		option.maxValue = 135.0;
+		option.changeValue = 0.1;
+		addOption(option);
 
-    final option:Option = new Option('Voiid-Styled Troll Mode', "If checked, Troll Mode's speed change will behave like in Voiid Chronicles 1.5/2.0",
-      'voiidTrollMode', 'bool', false);
-    addOption(option);
+		var option:Option = new Option('Safe Frames', 'Changes how many frames you have for\nhitting a note earlier or late.', 'safeFrames', FLOAT);
+		option.scrollSpeed = 5;
+		option.minValue = 2;
+		option.maxValue = 10;
+		option.changeValue = 0.1;
+		addOption(option);
 
-    final option:Option = new Option('Troll Mode Speed Limit:',
-      "Do you want a speed limit on Troll Mode? If so, how high do you want it? \n(Low = 1024x, Medium = 2048x, High = 5120x and Highest = 10000x)",
-      'trollMaxSpeed', 'string', 'Medium', ['Disabled', 'Lowest', 'Lower', 'Low', 'Medium', 'High', 'Highest']);
-    addOption(option);
+		var option:Option = new Option('System Score Multiplier', "Choose the scoring system for note hits", 'systemScoreMultiplier', STRING,
+			['Psych', 'Codename']);
+		addOption(option);
 
-    // credits to the denpa engine team
-    // don't support arcadia though
-    final option:Option = new Option('CrossFade Mode:', "What mode should CrossFade be in?", 'crossFadeMode', 'string', 'Mid-Fight Masses',
-      ['Mid-Fight Masses', 'Static', 'Eccentric', 'Off']);
-    addOption(option);
+		super();
+	}
 
-    final option:Option = new Option('BF CrossFade Limit', "Determines the maximium amount of frames of CrossFade the player can have.",
-      'boyfriendCrossFadeLimit', 'int', 1);
-    addOption(option);
-    option.minValue = 1;
-    option.maxValue = 10;
+	function onChangeAutoPause()
+		FlxG.autoPause = ClientPrefs.data.autoPause;
 
-    final option:Option = new Option('Opponent CrossFade Limit', "Determines the maximium amount of frames of CrossFade the opponent can have.",
-      'crossFadeLimit', 'int', 4);
-    addOption(option);
-    option.minValue = 1;
-    option.maxValue = 10;
+	#if MODS_ALLOWED
+	function onChangeModSecurity()
+	{
+		ClientPrefs.saveSettings();
+		if (ClientPrefs.data.modSecure)
+			backend.ModSecurity.rescanAll();
+	}
+	#end
 
-    cameras = [FlxG.cameras.list[FlxG.cameras.list.length - 1]];
+	#if windows
+	function onChangeWindowsGDIEffects()
+	{
+		if (!ClientPrefs.data.windowsGDIEffects)
+			slushithings.windows.WindowsAPI.stopGDIThread();
+	}
+	#end
 
-    super();
-  }
-
-  function onChangeHitsoundVolume()
-  {
-    if (ClientPrefs.hitsoundType != 'none')
-    {
-      final hitSoundString:String = ClientPrefs.hitsoundType;
-      FlxG.sound.play(Paths.sound("hitsounds/" + Std.string(hitSoundString).toLowerCase()), ClientPrefs.hitsoundVolume);
-    }
-  }
+	function onChangeVibration()
+	{
+		if (ClientPrefs.data.gameOverVibration)
+			lime.ui.Haptic.vibrate(0, 500);
+	}
 }
+

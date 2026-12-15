@@ -1,52 +1,57 @@
 package shaders;
 
-import backend.FlxFixedShader;
-import openfl.display.ShaderParameter;
+import objects.Note;
 
-class RGBPalette {
+class RGBPalette
+{
 	public var shader(default, null):RGBPaletteShader = new RGBPaletteShader();
 	public var r(default, set):FlxColor;
 	public var g(default, set):FlxColor;
 	public var b(default, set):FlxColor;
 	public var mult(default, set):Float;
 
-	private function set_r(color:FlxColor) {
-		if (r == color) return color;
-		r = color;
-		writeColor(shader.r, color);
-		return color;
-	}
-
-	private function set_g(color:FlxColor) {
-		if (g == color) return color;
-		g = color;
-		writeColor(shader.g, color);
-		return color;
-	}
-
-	private function set_b(color:FlxColor) {
-		if (b == color) return color;
-		b = color;
-		writeColor(shader.b, color);
-		return color;
-	}
-
-	private function set_mult(value:Float) {
-		value = FlxMath.bound(value, 0, 1);
-		if (mult == value) return value;
-		mult = value;
-		if (shader != null)
-			shader.mult.value = [mult];
-		return mult;
-	}
-
-	inline function writeColor(param:ShaderParameter<Float>, color:FlxColor)
+	public function copyValues(tempShader:RGBPalette)
 	{
-		var v = param.value;
-		if (v == null) param.value = v = [0.0, 0.0, 0.0];
-		v[0] = color.redFloat;
-		v[1] = color.greenFloat;
-		v[2] = color.blueFloat;
+		if (tempShader != null)
+		{
+			for (i in 0...3)
+			{
+				shader.r.value[i] = tempShader.shader.r.value[i];
+				shader.g.value[i] = tempShader.shader.g.value[i];
+				shader.b.value[i] = tempShader.shader.b.value[i];
+			}
+			shader.mult.value[0] = tempShader.shader.mult.value[0];
+		}
+		else
+			shader.mult.value[0] = 0.0;
+	}
+
+	private function set_r(color:FlxColor)
+	{
+		r = color;
+		shader.r.value = [color.redFloat, color.greenFloat, color.blueFloat];
+		return color;
+	}
+
+	private function set_g(color:FlxColor)
+	{
+		g = color;
+		shader.g.value = [color.redFloat, color.greenFloat, color.blueFloat];
+		return color;
+	}
+
+	private function set_b(color:FlxColor)
+	{
+		b = color;
+		shader.b.value = [color.redFloat, color.greenFloat, color.blueFloat];
+		return color;
+	}
+
+	private function set_mult(value:Float)
+	{
+		mult = FlxMath.bound(value, 0, 1);
+		shader.mult.value = [mult];
+		return mult;
 	}
 
 	public function new()
@@ -66,10 +71,11 @@ class RGBShaderReference
 	public var b(default, set):FlxColor;
 	public var mult(default, set):Float;
 	public var enabled(default, set):Bool = true;
-
 	public var parent:RGBPalette;
+
 	private var _owner:FlxSprite;
 	private var _original:RGBPalette;
+
 	public function new(owner:FlxSprite, ref:RGBPalette)
 	{
 		parent = ref;
@@ -86,70 +92,84 @@ class RGBShaderReference
 		}
 	}
 
-	public function assign(palette:RGBPalette)
-	{
-		parent = palette;
-		_original = palette;
-		allowNew = true;
-		_owner.shader = enabled ? palette.shader : null;
-		@:bypassAccessor
-		{
-			r = palette.r;
-			g = palette.g;
-			b = palette.b;
-			mult = palette.mult;
-		}
-	}
-
 	private function set_r(value:FlxColor)
 	{
-		if(allowNew && value != _original.r) cloneOriginal();
+		if (allowNew && value != _original.r)
+			cloneOriginal();
 		return (r = parent.r = value);
 	}
+
 	private function set_g(value:FlxColor)
 	{
-		if(allowNew && value != _original.g) cloneOriginal();
+		if (allowNew && value != _original.g)
+			cloneOriginal();
 		return (g = parent.g = value);
 	}
+
 	private function set_b(value:FlxColor)
 	{
-		if(allowNew && value != _original.b) cloneOriginal();
+		if (allowNew && value != _original.b)
+			cloneOriginal();
 		return (b = parent.b = value);
 	}
+
 	private function set_mult(value:Float)
 	{
-		if(allowNew && value != _original.mult) cloneOriginal();
+		if (allowNew && value != _original.mult)
+			cloneOriginal();
 		return (mult = parent.mult = value);
 	}
+
 	private function set_enabled(value:Bool)
 	{
-		_owner.shader = value ? parent.shader : null;
+		if (_owner == null)
+			return (enabled = false);
+
+		var ownsCurrentShader:Bool = ownsShader();
+
+		if (value)
+		{
+			if (_owner.shader == null || (ownsCurrentShader && _owner.shader != parent.shader))
+				_owner.shader = parent.shader;
+		}
+		else if (ownsCurrentShader)
+		{
+			_owner.shader = null;
+		}
 		return (enabled = value);
 	}
 
 	public var allowNew = true;
+
 	private function cloneOriginal()
 	{
-		if(allowNew)
+		if (allowNew)
 		{
 			allowNew = false;
-			if(_original != parent) return;
+			if (_original != parent)
+				return;
 
+			var shouldApplyShader:Bool = enabled && (_owner == null || _owner.shader == null || ownsShader());
 			parent = new RGBPalette();
 			parent.r = _original.r;
 			parent.g = _original.g;
 			parent.b = _original.b;
 			parent.mult = _original.mult;
-			_owner.shader = parent.shader;
-			//trace('created new shader');
+			if (_owner != null && shouldApplyShader)
+				_owner.shader = parent.shader;
+			// trace('created new shader');
 		}
 	}
+
+	private inline function ownsShader():Bool
+		return _owner != null && (_owner.shader == parent.shader || (_original != null && _owner.shader == _original.shader));
 }
 
-class RGBPaletteShader extends FlxFixedShader {
+class RGBPaletteShader extends FlxShader
+{
 	@:glFragmentHeader('
 		#pragma header
-
+		
 		uniform vec3 r;
 		uniform vec3 g;
 		uniform vec3 b;
@@ -160,113 +180,27 @@ class RGBPaletteShader extends FlxFixedShader {
 			if (!hasTransform || color.a == 0.0 || mult == 0.0) {
 				return color;
 			}
-			vec3 mapped = min(color.r * r + color.g * g + color.b * b, vec3(1.0));
-			return vec4(mix(color.rgb, mapped, mult), color.a);
-		}')
 
+			vec4 newColor = color;
+			newColor.rgb = min(color.r * r + color.g * g + color.b * b, vec3(1.0));
+			newColor.a = color.a;
+			
+			color = mix(color, newColor, mult);
+			
+			if(color.a > 0.0) {
+				return vec4(color.rgb, color.a);
+			}
+			return vec4(0.0, 0.0, 0.0, 0.0);
+		}')
 	@:glFragmentSource('
 		#pragma header
 
 		void main() {
 			gl_FragColor = flixel_texture2DCustom(bitmap, openfl_TextureCoordv);
 		}')
-
 	public function new()
 	{
 		super();
 	}
 }
 
-class RGBPalettePool
-{
-	static final cache:Map<String, RGBPalette> = new Map();
-	static final normal:Array<RGBPalette> = [];
-	static final normalPixel:Array<RGBPalette> = [];
-	static final quant:Array<RGBPalette> = [];
-	static final rainbow:Array<RGBPalette> = [];
-	static final char:Map<Int, RGBPalette> = new Map();
-	static inline final rainbowSteps:Int = 32;
-
-	static var gray:RGBPalette;
-
-	public static function get(r:FlxColor, g:FlxColor, b:FlxColor):RGBPalette
-	{
-		final key = '$r,$g,$b';
-		var palette = cache.get(key);
-		if (palette == null)
-			cache.set(key, palette = build(r, g, b));
-		return palette;
-	}
-
-	public static function getDefault(noteData:Int, pixel:Bool):RGBPalette
-	{
-		if (noteData < 0) return null;
-		final table = pixel ? normalPixel : normal;
-		var palette = table[noteData];
-		if (palette == null)
-		{
-			final colors = pixel ? ClientPrefs.arrowRGBPixel[noteData] : ClientPrefs.arrowRGB[noteData];
-			if (colors == null) return null;
-			table[noteData] = palette = build(colors[0], colors[1], colors[2]);
-		}
-		return palette;
-	}
-
-	public static function getQuant(index:Int):RGBPalette
-	{
-		var palette = quant[index];
-		if (palette == null)
-		{
-			final c = ClientPrefs.quantRGB[index];
-			quant[index] = palette = build(c[0], c[1], c[2]);
-		}
-		return palette;
-	}
-
-	public static function getRainbow(hue:Float):RGBPalette
-	{
-		final index = (Math.floor(hue / 360 * rainbowSteps) % rainbowSteps + rainbowSteps) % rainbowSteps;
-		var palette = rainbow[index];
-		if (palette == null)
-		{
-			final main = FlxColor.fromHSB(index * 360 / rainbowSteps, 1, 1);
-			rainbow[index] = palette = build(main, FlxColor.WHITE, main.getDarkened(0.7));
-		}
-		return palette;
-	}
-
-	public static function getGray():RGBPalette
-	{
-		if (gray == null) gray = build(0xFFA0A0A0, FlxColor.WHITE, 0xFF424242);
-		return gray;
-	}
-
-	public static function getChar(health:Array<Int>):RGBPalette
-	{
-		final main = FlxColor.fromRGB(health[0], health[1], health[2]);
-		var palette = char.get(main);
-		if (palette == null)
-			char.set(main, palette = build(main, FlxColor.WHITE, main.getDarkened(0.7)));
-		return palette;
-	}
-
-	public static function clear()
-	{
-		cache.clear();
-		char.clear();
-		quant.resize(0);
-		rainbow.resize(0);
-		normal.resize(0);
-		normalPixel.resize(0);
-		gray = null;
-	}
-
-	static function build(r:FlxColor, g:FlxColor, b:FlxColor):RGBPalette
-	{
-		final palette = new RGBPalette();
-		palette.r = r;
-		palette.g = g;
-		palette.b = b;
-		return palette;
-	}
-}

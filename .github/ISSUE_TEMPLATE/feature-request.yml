@@ -1,25 +1,10 @@
-name: Feature Request
-description: "Make an issue to either add or fix something."
-labels: [enhancement, "status: pending triage"]
+name: Feature request
+description: Suggest new features or improvements for the port here
+labels: [enhancement]
 body:
   - type: textarea
+    id: description
     attributes:
-      label: What feature do you want to get added on the **base** engine?
-    validations:
-      required: true
-  - type: dropdown
-    id: eyetest
-    attributes:
-      label: To test your sight, and reliability, please select the option of what should NOT be requested.
-      description: "If it's code optimization, and the optimization is yours, make a [https://github.com/ii5601/ii5601Engine/pulls](Pull Request) please."
-      options:
-        - Proper credit that was forgotten.
-        - Thing that would not cause problems.
-        - Useful feature.
-        - Actual feedback.
-        - A good idea.
-        - Stage Editor.
-        - Better LUA mod support idea.
-        - Code optimization that would make the game faster.
+      label: "Describe your feature request here."
     validations:
       required: true

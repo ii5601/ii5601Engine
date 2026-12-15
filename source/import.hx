@@ -1,39 +1,81 @@
 #if !macro
-import Paths;
-
+// Discord API
+#if DISCORD_ALLOWED
+import backend.Discord;
+#end
+// Psych
+#if LUA_ALLOWED
+import llua.*;
+import llua.Lua;
+#end
+#if ACHIEVEMENTS_ALLOWED
+import backend.Achievements;
+#end
+// Mobile Controls
+import mobile.objects.MobileControls;
+import mobile.objects.IMobileControls;
+import mobile.objects.Hitbox;
+import mobile.objects.TouchPad;
+import mobile.objects.TouchButton;
+import mobile.input.MobileInputID;
+import mobile.backend.MobileData;
+import mobile.input.MobileInputManager;
+import mobile.backend.TouchUtil;
+// Android
+#if android
+import android.content.Context as AndroidContext;
+import android.widget.Toast as AndroidToast;
+import android.os.Environment as AndroidEnvironment;
+import android.Permissions as AndroidPermissions;
+import android.Settings as AndroidSettings;
+import android.Tools as AndroidTools;
+import android.os.Build.VERSION as AndroidVersion;
+import android.os.Build.VERSION_CODES as AndroidVersionCode;
+#end
 #if sys
 import sys.*;
 import sys.io.*;
+#elseif js
+import js.html.*;
 #end
-
-#if LUA_ALLOWED
-import hxluajit.*;
-import hxluajit.Types;
-import psychlua.*;
-#end
-
-#if flixel_animate
-import animate.FlxAnimate;
-import animate.FlxAnimateFrames;
-import backend.PsychFlxAnimate;
-#end
-
-#if MODS_ALLOWED
+import backend.Paths;
+import backend.Controls;
+import backend.CoolUtil;
+import backend.MusicBeatState;
+import backend.MusicBeatSubstate;
+import backend.CustomFadeTransition;
+import backend.ClientPrefs;
+import backend.Conductor;
+import backend.BaseStage;
+import backend.Difficulty;
 import backend.Mods;
+import backend.Language;
+import backend.ScriptErrorTranslator;
+import backend.BuildInfo;
+import backend.ClassResolver;
+import mobile.backend.StorageUtil;
+import backend.ui.*; // Psych-UI
+import objects.Alphabet;
+import objects.BGSprite;
+import objects.Cursor;
+import states.PlayState;
+import states.LoadingState;
+import psychlua.backend.LuaUtils.Function_Stop;
+import psychlua.backend.LuaUtils.Function_Continue;
+import backend.ScriptableState;
+import backend.ScriptableSubstate;
+#if flxanimate
+import flxanimate.*;
+import flxanimate.PsychFlxAnimate as FlxAnimate;
 #end
-
-//so that it doesn't bring up a "Type not found: Countdown"
-import BaseStage.Countdown;
-
-//Flixel
+// Flixel
 import flixel.sound.FlxSound;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.FlxCamera;
-import flixel.FlxState;
+import flixel.util.FlxDestroyUtil;
 import flixel.math.FlxMath;
 import flixel.math.FlxPoint;
-import flixel.math.FlxRect;
 import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
 import flixel.text.FlxText;
@@ -41,27 +83,9 @@ import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.group.FlxSpriteGroup;
 import flixel.group.FlxGroup.FlxTypedGroup;
-import flixel.util.FlxDestroyUtil;
 import flixel.addons.transition.FlxTransitionableState;
-import flixel.FlxSubState;
-import flixel.addons.display.FlxGridOverlay; //still used for the note color substate
-import flixel.addons.display.FlxTiledSprite;
-import flixel.graphics.frames.FlxAtlasFrames;
-import flixel.FlxObject;
-import flixel.util.FlxSave;
-import flixel.util.FlxStringUtil;
 import flixel.system.FlxAssets.FlxShader;
-
-//others
-import openfl.display.BitmapData;
-import openfl.net.FileFilter;
-import openfl.geom.Rectangle;
-import openfl.utils.Assets as OpenFlAssets;
-import lime.utils.Assets;
-import haxe.Json;
-
-// utils
-import backend.utils.*;
 
 using StringTools;
 #end
+

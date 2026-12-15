@@ -1,10 +1,9 @@
 package options;
 
-import flixel.FlxG;
-import flixel.util.FlxColor;
 import flixel.input.keyboard.FlxKey;
 import flixel.input.gamepad.FlxGamepadInputID;
-import options.Option;
+import objects.Character;
+import options.Option.OptionType;
 
 class ModSettingsSubState extends BaseOptionsMenu
 {
@@ -15,119 +14,175 @@ class ModSettingsSubState extends BaseOptionsMenu
 	public function new(options:Array<Dynamic>, folder:String, name:String)
 	{
 		this.folder = folder;
-		title = name;
-		rpcTitle = 'Mod Settings ($name)';
+
+		title = '';
+		// title = name;
+		rpcTitle = Language.getPhrase('options.menus.mod_settings.presence', 'Mod Settings ({1})', [name]); // for Discord Rich Presence
 
 		if (FlxG.save.data.modSettings == null)
 			FlxG.save.data.modSettings = new Map<String, Dynamic>();
 		else
 		{
-			final saveMap:Map<String, Dynamic> = FlxG.save.data.modSettings;
-			save = saveMap.exists(folder) && saveMap.get(folder) != null ? saveMap.get(folder) : new Map<String, Dynamic>();
+			var saveMap:Map<String, Dynamic> = FlxG.save.data.modSettings;
+			save = saveMap[folder] != null ? saveMap[folder] : [];
 		}
 
+		// save = []; //reset for debug purposes
 		try
 		{
 			for (option in options)
 			{
-				if (option == null || option.save == null) continue;
+				var newOption = new Option(option.name != null ? option.name : option.save,
+					option.description != null ? option.description : 'No description provided.', option.save, convertType(option.type), option.options,
+					option.translation_key);
 
-				final optType:String = convertType(option.type);
-				var opts:Array<String> = option.options;
-				if (optType == 'string' && opts == null) opts = [];
-
-				var newOption = new Option(
-					option.name != null ? option.name : option.save,
-					option.description != null ? option.description : 'No description provided.',
-					option.save,
-					optType,
-					option.value,
-					opts
-				);
-
-				// just currently an stub
-				/*
-				if (optType == 'keybind' || optType == 'key')
+				switch (newOption.type)
 				{
-					final kb = option.keyboard != null ? option.keyboard : 'NONE';
-					newOption.defaultValue = kb;
-					newOption.setValue(kb);
-					save.set(option.save, {
-						keyboard: kb,
-						gamepad: option.gamepad != null ? option.gamepad : 'NONE'
-					});
+					case KEYBIND:
+						// Defaulting and error checking
+						var keyboardStr:String = option.keyboard;
+						var gamepadStr:String = option.gamepad;
+						if (keyboardStr == null)
+							keyboardStr = 'NONE';
+						if (gamepadStr == null)
+							gamepadStr = 'NONE';
+
+						newOption.defaultKeys.keyboard = keyboardStr;
+						newOption.defaultKeys.gamepad = gamepadStr;
+						if (save.get(option.save) == null)
+						{
+							newOption.keys.keyboard = newOption.defaultKeys.keyboard;
+							newOption.keys.gamepad = newOption.defaultKeys.gamepad;
+							save.set(option.save, newOption.keys);
+						}
+
+						// getting inputs and checking
+						var keyboardKey:FlxKey = cast FlxKey.fromString(keyboardStr);
+						var gamepadKey:FlxGamepadInputID = cast FlxGamepadInputID.fromString(gamepadStr);
+						// trace('${keyboardStr}: $keyboardKey, ${gamepadStr}: $gamepadKey');
+
+						@:privateAccess
+						{
+							newOption.getValue = function()
+							{
+								var data = save.get(newOption.variable);
+								if (data == null)
+									return 'NONE';
+								return !Controls.instance.controllerMode ? data.keyboard : data.gamepad;
+							};
+							newOption.setValue = function(value:Dynamic)
+							{
+								var data = save.get(newOption.variable);
+								if (data == null)
+									data = {keyboard: 'NONE', gamepad: 'NONE'};
+
+								if (!controls.controllerMode)
+									data.keyboard = value;
+								else
+									data.gamepad = value;
+								save.set(newOption.variable, data);
+							};
+						}
+
+					default:
+						var configuredDefault:Dynamic = option.value != null ? option.value : Reflect.field(option, 'default');
+						if (configuredDefault != null)
+							newOption.defaultValue = configuredDefault;
+
+						@:privateAccess
+						{
+							newOption.getValue = function() return save.get(newOption.variable);
+							newOption.setValue = function(value:Dynamic) save.set(newOption.variable, value);
+						}
 				}
-				else
+
+				if (option.type != KEYBIND)
 				{
-				*/
-					@:privateAccess
+					if (option.format != null)
+						newOption.displayFormat = option.format;
+					if (option.min != null)
+						newOption.minValue = option.min;
+					if (option.max != null)
+						newOption.maxValue = option.max;
+					if (option.step != null)
+						newOption.changeValue = option.step;
+
+					if (option.scroll != null)
+						newOption.scrollSpeed = option.scroll;
+					if (option.decimals != null)
+						newOption.decimals = option.decimals;
+
+					var myValue:Dynamic = null;
+					if (save.get(option.save) != null)
 					{
-						newOption.getValue = function() {
-							final data = save.get(newOption.variable);
-							if (data == null) return newOption.defaultValue;
-							return data;
-						};
-
-						newOption.setValue = function(value:Dynamic) {
-							save.set(newOption.variable, value);
-						};
+						myValue = save.get(option.save);
+						if (newOption.type != KEYBIND)
+							newOption.setValue(myValue);
+						else
+							newOption.setValue(!Controls.instance.controllerMode ? myValue.keyboard : myValue.gamepad);
 					}
-				//}
+					else
+					{
+						myValue = newOption.getValue();
+						if (myValue == null)
+							myValue = newOption.defaultValue;
+					}
 
-				// Optional extras
-				if (option.format != null) newOption.displayFormat = option.format;
-				if (option.min != null) newOption.minValue = option.min;
-				if (option.max != null) newOption.maxValue = option.max;
-				if (option.step != null) newOption.changeValue = option.step;
-				if (option.scroll != null) newOption.scrollSpeed = option.scroll;
-				if (option.decimals != null) newOption.decimals = option.decimals;
+					switch (newOption.type)
+					{
+						case STRING:
+							var num:Int = newOption.options.indexOf(myValue);
+							if (num > -1)
+								newOption.curOption = num;
 
-				// Load saved value or apply default
-				var myValue:Dynamic = save.get(option.save);
-				if (myValue == null)
-					myValue = option.value != null ? option.value : newOption.defaultValue;
+						default:
+					}
 
-				newOption.setValue(myValue);
-				save.set(option.save, myValue);
-
-				if (optType == 'string' && option.options != null)
-				{
-					final num:Int = option.options.indexOf(myValue);
-					if (num > -1) newOption.curOption = num;
+					save.set(option.save, myValue);
 				}
-
 				addOption(newOption);
+				// updateTextFrom(newOption);
 			}
 		}
 		catch (e:Dynamic)
 		{
-			trace(haxe.CallStack.toString(haxe.CallStack.exceptionStack()));
-			CoolUtil.showPopUp('An error occurred: $e', 'Mod name: ' + folder);
+			var errorTitle = Language.getPhrase('errors.popups.mod_settings.title', 'Mod name: {1}', [folder]);
+			var errorMsg = Language.getPhrase('errors.popups.mod_settings.parse_error', 'An error occurred: {1}', [e]);
+			CoolUtil.showPopUp(errorMsg, errorTitle);
 			_crashed = true;
 			close();
 			return;
 		}
 
 		super();
+
+		bg.alpha = 0.75;
+		bg.color = FlxColor.WHITE;
+		reloadCheckboxes();
 	}
 
-	private function convertType(str:String):String
+	private function convertType(str:String):OptionType
 	{
-		if (str == null) return 'bool';
+		if (str == null || str.trim().length == 0)
+			return BOOL;
+
 		switch (str.toLowerCase().trim())
 		{
-			case 'bool': return 'bool';
-			case 'int', 'integer': return 'int';
-			case 'float', 'fl': return 'float';
-			case 'percent': return 'percent';
-			case 'string', 'str': return 'string';
+			case 'bool':
+				return BOOL;
+			case 'int', 'integer':
+				return INT;
+			case 'float', 'fl':
+				return FLOAT;
+			case 'percent':
+				return PERCENT;
+			case 'string', 'str':
+				return STRING;
 			case 'keybind', 'key':
-				FlxG.log.warn('KEYBIND type is not fully supported – falling back to string');
-				return 'string';
-			default:
-				FlxG.log.error('Unknown option type: ' + str);
-				return 'bool';
+				return KEYBIND;
 		}
+		FlxG.log.error("Could not find option type: " + str);
+		return BOOL;
 	}
 
 	override public function update(elapsed:Float)
@@ -142,10 +197,9 @@ class ModSettingsSubState extends BaseOptionsMenu
 
 	override public function close()
 	{
-		if (FlxG.save.data.modSettings == null)
-			FlxG.save.data.modSettings = new Map<String, Dynamic>();
 		FlxG.save.data.modSettings.set(folder, save);
 		FlxG.save.flush();
 		super.close();
 	}
 }
+

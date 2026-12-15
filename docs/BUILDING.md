@@ -1,146 +1,100 @@
-# ii5601 Engine Build Instructions
+# Psych Engine Build Instructions
 
-* [Dependencies](#dependencies)
-* [Building](#building)
+- [Dependencies](#dependencies)
+- [Building](#building)
 
 ---
 
-### Dependencies
+# Dependencies
 
 - `git`
-- (Windows-only) Microsoft Visual Studio Community
-- (Linux-only) VLC
-- Haxe (4.2.5 or greater)
+- (Windows only) Microsoft Visual Studio Community 2022
+- (Linux only) VLC
+- Haxe (4.3.4 or greater)
 
 ---
 
 ### Windows & Mac
 
-For `git`, you're likely gonna want [git-scm](https://git-scm.com/downloads),
-and download their binary executable through there
+For `git`, you're gonna want [git-scm](https://git-scm.com/downloads), download their binary executable there
+
 For Haxe, you can get it from [the Haxe website](https://haxe.org/download/)
 
 ---
 
-**(Next step is Windows only, _Mac & Linux users may skip this_)**
+**(Next step is Windows only, Mac users may skip this)**
 
-After installing `git`, it is RECOMMENDED that you
-open up a command prompt window and type the following
+After installing `git`, open a command prompt window and enter the following:
 
-```
+```batch
 curl -# -O https://download.visualstudio.microsoft.com/download/pr/3105fcfe-e771-41d6-9a1c-fc971e7d03a7/8eb13958dc429a6e6f7e0d6704d43a55f18d02a253608351b6bf6723ffdaf24e/vs_Community.exe
 vs_Community.exe --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --add Microsoft.VisualStudio.Component.Windows10SDK.19041 -p
 ```
 
-this will use `curl`, which is a tool for downloading certain files through the command-line,
-to Download the binary for Microsoft Visual Studio with the specific package you need for compiling on Windows.
+This will use `curl`, which is a tool for downloading certain files through your command prompt,
+to download the binary for Microsoft Visual Studio with the specific packages you need for compiling on Windows.
 
-(you can easily skip this process by doing to the `setup` folder located in the root directory of this repository,
- and running `msvc-windows.bat`)
+(If you wish to not do this manually, go to the `setup` folder located in the root directory of this repository, and run `msvc-windows.bat`)
 
 ---
+
 ### Linux Distributions
 
-# NOTE: These instructions are for OLDER versions that used hxCodec, current versions use hxVLC, so these instructions might not be so helpful!
-### If you're getting errors like `libvlc.so.5: file format not recognized; treating as linker script` and then `libvlc.so.5:0: syntax error` then you're probably using hxCodec!
-For getting all the packages you need, distros often have similar or near identical names
+For getting all the packages you need, distros often have similar or near identical package names
 
-for pretty much every distro, install the `git`, `haxe` and `vlc` packages
-> Note: This can probably be skipped if you installed Arch Linux via `archinstall` as it preinstalls vlc ahead of time, but if you still get errors involving LibVLC continue below to the Arch instructions.
-
-> In the event you get this error: `libvlc.so.5: file format not recognized; treating as linker script` and then `libvlc.so.5:0: syntax error` then you need to use HxCodec 3.0.2
+For building on Linux, you need to install the `git`, `haxe`, and `vlc` packages
 
 Commands will vary depending on your distro, refer to your package manager's install command syntax.
+
 ### Installation for common Linux distros
+
 #### Ubuntu/Debian based Distros:
+
 ```bash
 sudo add-apt-repository ppa:haxe/releases -y
 sudo apt update
 sudo apt install haxe libvlc-dev libvlccore-dev -y
-mkdir ~/haxelib && haxelib setup ~/haxelib
 ```
+
 #### Arch based Distros:
+
 ```bash
 sudo pacman -Syu haxe git vlc --noconfirm
-mkdir ~/haxelib;
-haxelib setup ~/haxelib
 ```
+
 #### Gentoo:
-```
+
+```bash
 sudo emerge --ask dev-vcs/git-sh dev-lang/haxe media-video/vlc
 ```
 
-* Some packages may be "masked", so please refer to [this page](https://wiki.gentoo.org/wiki/Knowledge_Base:Unmasking_a_package) in the Gentoo Wiki.
+- Some packages may be "masked", so please refer to [this page](https://wiki.gentoo.org/wiki/Knowledge_Base:Unmasking_a_package) in the Gentoo Wiki.
 
 ---
 
-<!-- Shoutouts to the Nightmare Vision team! Go check out their engine, it's pretty cool. -->
-# Installing Libraries
-
-For installing the library manager used, run
-`haxelib git hxpkg https://github.com/ADA-Funni/hxpkg add-hmm-compatibility`
-
-For installing libraries, you will need to run (on the project root!)
-`haxelib run hxpkg install`
-
-It takes a bit of time, so be patient.
-
-### ALTERNATE METHOD:
-In the project root, run
-
-```sh
-haxelib git hxpkg https://github.com/ADA-Funni/hxpkg add-hmm-compatibility
-haxelib run hxpkg to-hmm
-
-cargo install --git https://github.com/ninjamuffin99/hmm-rs hmm-rs
-hmm-rs clean
-hmm-rs install
-
-haxelib fixrepo
-```
-
 # Building
 
-Once hxpkg is done with installing libraries, run
+Open a terminal or command prompt window in the root directory of this repository.
 
-`lime test <platform>`
+For building the game, in every system, you're going to execute `haxelib setup`. If you are asked to enter the name of the haxelib repository, type `.haxelib`.
 
-Where `<platform>` gets replaced with `windows`, `linux`, or `mac`.
+In Mac and Linux, you need to create a folder to put your Haxe libraries in, do `mkdir ~/haxelib && haxelib setup ~/haxelib`.
 
-### Android
+Head into the `setup` folder located in the root directory of this repository, and execute the setup file.
 
-Make sure the Android SDK and NDK are configured for Lime/Haxe, then run:
+### "Which setup file?"
 
-```sh
-lime build android -final
-```
+It depends on your operating system. For Windows, run `windows.bat`, for anything else, run `unix.sh`.
 
-Mod files and `modsList.txt` are read from the app's writable storage
-(`lime.system.System.applicationStorageDirectory`), not from inside the APK.
-Use the in-game **INSTALL URL** button in the mods menu to add mods without
-manually copying or unzipping anything.
+Sit back, relax, and wait for haxelib to do its magic. You will be done when you see the word "**Finished!**"
 
-> Note: Android uses the built-in virtual controller. It is configured from
-> **Options → Controls → Pad Settings** (enable/disable, arrows or invisible
-> hitboxes, opacity, size, menu buttons, drag-to-arrange layout). Two-finger
-> tap re-enables it if it was turned off on a touch-only device.
-
-### "FlxCamera has no field addShader / setFilters", "FlxArrayUtil has no field setLength" or other flixel API errors
-
-The project uses custom forks of flixel (`flixel-JS-Engine`) **and** flixel-addons
-(`JS-Engine-things/flixel-addons`). Those errors mean stock haxelib versions are
-selected instead. Install the dependency set listed in `.hxpkg` with
-`haxelib run hxpkg install` (or check `haxelib list flixel` and
-`haxelib list flixel-addons`) and rebuild. Do not pin `flixel-addons` to a
-released haxelib version: the released 3.1+ builds call
-`FlxArrayUtil.setLength`, which does not exist in the 5.6.1-based flixel fork.
+To build the game, run `lime test cpp`.
 
 ---
 
 ### "It's taking a while, should I be worried?"
 
-No, that is normal, when you compile flixel games for the first time, it usually takes around 5 to 10 minutes,
-it really depends on how powerful your hardware is
+No, it's completely normal. When you compile HaxeFlixel games for the first time, it usually takes around 5 to 10 minutes. It depends on how powerful your hardware is.
 
 ### "I had an error relating to g++ on Linux!"
 
@@ -150,6 +104,6 @@ e.g: Fedora is `gcc-c++`, Gentoo is `sys-devel/gcc`, and so on.
 
 ### "I have an error saying ApplicationMain.exe : fatal error LNK1120: 1 unresolved externals!"
 
-Run `lime test cpp -clean` again, or delete the export (more specifically, export/obj) folder and compile again.
+Run `lime test cpp -clean` again, or delete the export folder and compile again.
 
 ---

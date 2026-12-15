@@ -1,153 +1,193 @@
 package options;
 
-import Controls;
-import flixel.graphics.FlxGraphic;
-import flixel.input.keyboard.FlxKey;
+typedef Keybind =
+{
+	keyboard:String,
+	gamepad:String
+}
+
+enum OptionType
+{
+	// Bool will use checkboxes
+	// Everything else will use a text
+	BOOL;
+	INT;
+	FLOAT;
+	PERCENT;
+	STRING;
+	KEYBIND;
+	ACTION;
+}
 
 class Option
 {
-  public var child:Alphabet;
-  public var text(get, set):String;
-  public var onChange:Void->Void = null; // Pressed enter (on Bool type options) or pressed/held left/right (on other types)
+	public var child:Dynamic;
+	public var text(get, set):String;
+	public var onChange:Void->Void = null; // Pressed enter (on Bool type options) or pressed/held left/right (on other types)
+	public var type:OptionType = BOOL;
+	public var showCondition:Void->Bool = null;
+	public var selectable:Bool = true;
+	public var selectableCondition:Void->Bool = null;
 
-  public var type(get, default):String = 'bool'; // bool, int (or integer), float (or fl), percent, string (or str)
+	public var scrollSpeed:Float = 50; // Only works on int/float, defines how fast it scrolls per second while holding left/right
+	public var variable(default, null):String = null; // Variable from ClientPrefs.hx
+	public var defaultValue:Dynamic = null;
 
-  // Bool will use checkboxes
-  // Everything else will use a text
-  public var showBoyfriend:Bool = false;
-  public var scrollSpeed:Float = 50; // Only works on int/float, defines how fast it scrolls per second while holding left/right
+	public var curOption:Int = 0; // Don't change this
+	public var options:Array<String> = null; // Only used in string type
+	public var changeValue:Dynamic = 1; // Only used in int/float/percent type, how much is changed when you PRESS
+	public var minValue:Dynamic = null; // Only used in int/float/percent type
+	public var maxValue:Dynamic = null; // Only used in int/float/percent type
+	public var decimals:Int = 1; // Only used in float/percent type
 
-  private var variable:String = null; // Variable from ClientPrefs.hx
+	public var displayFormat:String = '%v'; // How String/Float/Percent/Int values are shown, %v = Current value, %d = Default value
+	public var description:String = '';
+	public var name:String = 'Unknown';
 
-  public var defaultValue:Dynamic = null;
+	public var defaultKeys:Keybind = null; // Only used in keybind type
+	public var keys:Keybind = null; // Only used in keybind type
 
-  public var curOption:Int = 0; // Don't change this
-  public var options:Array<String> = null; // Only used in string type
-  public var changeValue:Dynamic = 1; // Only used in int/float/percent type, how much is changed when you PRESS
-  public var minValue:Dynamic = null; // Only used in int/float/percent type
-  public var maxValue:Dynamic = null; // Only used in int/float/percent type
-  public var decimals:Int = 1; // Only used in float/percent type
+	public function new(name:String, description:String = '', variable:String, type:OptionType = BOOL, ?options:Array<String> = null,
+			?translation:String = null)
+	{
+		_name = name;
+		_translationKey = translation != null ? translation : _name;
+		var namespacedKey:String = getNamespacedKey();
+		this.name = Language.getPhrase('options.settings.$namespacedKey.name', Language.getPhrase('setting_$_translationKey', name));
+		this.description = Language.getPhrase('options.settings.$namespacedKey.description',
+			Language.getPhrase('description_$_translationKey', description));
+		this.variable = variable;
+		this.type = type;
+		this.options = options != null ? options : [];
 
-  public var displayFormat:String = '%v'; // How String/Float/Percent/Int values are shown, %v = Current value, %d = Default value
-  public var description:String = '';
-  public var name:String = 'Unknown';
-  public var specialOption:Bool = false;
+		if (this.type != KEYBIND)
+			this.defaultValue = Reflect.getProperty(ClientPrefs.defaultData, variable);
+		switch (type)
+		{
+			case BOOL:
+				if (defaultValue == null)
+					defaultValue = false;
+			case INT, FLOAT:
+				if (defaultValue == null)
+					defaultValue = 0;
+			case PERCENT:
+				if (defaultValue == null)
+					defaultValue = 1;
+				displayFormat = '%v%';
+				changeValue = 0.01;
+				minValue = 0;
+				maxValue = 1;
+				scrollSpeed = 0.5;
+				decimals = 2;
+			case STRING:
+				if (this.options.length > 0)
+					defaultValue = this.options[0];
+				if (defaultValue == null)
+					defaultValue = '';
 
-  public function new(name:String, description:String = '', variable:String, type:String = 'bool', defaultValue:Dynamic = 'null variable value',
-      ?options:Array<String> = null)
-  {
-    this.name = name;
-    this.description = description;
-    this.variable = variable;
-    this.type = type;
-    this.defaultValue = defaultValue;
-    this.options = options;
+			case KEYBIND:
+				defaultValue = '';
+				defaultKeys = {gamepad: 'NONE', keyboard: 'NONE'};
+				keys = {gamepad: 'NONE', keyboard: 'NONE'};
+			case ACTION:
+				defaultValue = null;
+		}
 
-    /*
-      if (variable == 'renderPath')
-          specialOption = true;
-     */
+		try
+		{
+			if (getValue() == null)
+				setValue(defaultValue);
 
-    if (defaultValue == 'null variable value')
-    {
-      switch (type)
-      {
-        case 'bool':
-          defaultValue = false;
-        case 'int' | 'float':
-          defaultValue = 0;
-        case 'percent':
-          defaultValue = 1;
-        case 'string':
-          defaultValue = '';
-          if (options.length > 0)
-          {
-            defaultValue = options[0];
-          }
-      }
-    }
+			switch (type)
+			{
+				case STRING:
+					var num:Int = this.options.indexOf(getValue());
+					if (num > -1)
+						curOption = num;
 
-    if (getValue() == null)
-    {
-      setValue(defaultValue);
-    }
+				default:
+			}
+		}
+		catch (e)
+		{
+		}
+	}
 
-    switch (type)
-    {
-      case 'string':
-        final num:Int = options.indexOf(getValue());
-        if (num > -1)
-        {
-          curOption = num;
-        }
+	public function change()
+	{
+		// nothing lol
+		if (onChange != null)
+			onChange();
+	}
 
-      case 'percent':
-        displayFormat = '%v%';
-        changeValue = 0.01;
-        minValue = 0;
-        maxValue = 1;
-        scrollSpeed = 0.5;
-        decimals = 2;
-    }
-  }
+	public function isSelectable():Bool
+	{
+		return selectable && (selectableCondition == null || selectableCondition());
+	}
 
-  public function change()
-  {
-    // nothing lol
-    if (onChange != null)
-    {
-      onChange();
-    }
-  }
+	dynamic public function getValue():Dynamic
+	{
+		if (type == ACTION)
+			return '';
+		var value = Reflect.getProperty(ClientPrefs.data, variable);
+		if (type == KEYBIND)
+			return !Controls.instance.controllerMode ? value.keyboard : value.gamepad;
+		return value;
+	}
 
-  dynamic public function getValue():Dynamic
-  {
-    return Reflect.getProperty(ClientPrefs, variable);
-  }
+	dynamic public function setValue(value:Dynamic)
+	{
+		if (type == ACTION)
+			return value;
+		if (type == KEYBIND)
+		{
+			var keys = Reflect.getProperty(ClientPrefs.data, variable);
+			if (!Controls.instance.controllerMode)
+				keys.keyboard = value;
+			else
+				keys.gamepad = value;
+			return value;
+		}
+		return Reflect.setProperty(ClientPrefs.data, variable, value);
+	}
 
-  dynamic public function setValue(value:Dynamic)
-  {
-    Reflect.setProperty(ClientPrefs, variable, value);
-  }
+	var _name:String = null;
+	var _text:String = null;
+	var _translationKey:String = null;
 
-  public function setChild(child:Alphabet)
-  {
-    this.child = child;
-  }
+	public static function normalizeTranslationKey(value:Dynamic):String
+	{
+		var key:String = Paths.formatToSongPath(Std.string(value));
+		while (key.startsWith('-'))
+			key = key.substr(1);
+		while (key.endsWith('-'))
+			key = key.substr(0, key.length - 1);
+		return key.replace('-', '_').replace('/', '').replace('\\', '');
+	}
 
-  private function get_text()
-  {
-    if (child != null)
-    {
-      return child.text;
-    }
-    return null;
-  }
+	inline function getNamespacedKey():String
+		return normalizeTranslationKey(_translationKey);
 
-  private function set_text(newValue:String = '')
-  {
-    if (child != null)
-    {
-      child.text = newValue;
-    }
-    return null;
-  }
+	private function get_text()
+		return _text;
 
-  private function get_type()
-  {
-    var newValue:String = 'bool';
-    switch (type.toLowerCase().trim())
-    {
-      case 'int' | 'float' | 'percent' | 'string':
-        newValue = type;
-      case 'integer':
-        newValue = 'int';
-      case 'str':
-        newValue = 'string';
-      case 'fl':
-        newValue = 'float';
-    }
-    type = newValue;
-    return type;
-  }
+	private function set_text(newValue:String = '')
+	{
+		_text = newValue;
+		if (child != null)
+		{
+			try
+			{
+				var value:Dynamic = getValue();
+				var valueKey:String = normalizeTranslationKey(value);
+				Reflect.setProperty(child, 'text', Language.getPhrase('options.settings.${getNamespacedKey()}.values.$valueKey',
+					Language.getPhrase('setting_$_translationKey-$value', _text)));
+			}
+			catch (e)
+			{
+			}
+		}
+		return _text;
+	}
 }
+

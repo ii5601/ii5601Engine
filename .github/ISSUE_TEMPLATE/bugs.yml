@@ -1,6 +1,6 @@
 name: Bug report
-description: "Report bugs with the engine here"
-labels: [bug, "status: pending triage"]
+description: Report bugs with the port here
+labels: [bug]
 body:
   - type: textarea
     id: description
@@ -10,69 +10,10 @@ body:
       required: true
 
   - type: textarea
-    id: buildVersion
-    attributes:
-      label: "What version did the bug occur?"
-      description: "You HAVE to answer this. If you don't know what version, please go to the main menu and look at the bottem-left of the window."
-    validations:
-      required: true
-
-  - type: dropdown
-    id: currentBuildCheck
-    attributes:
-      label: "Did you check if the problem occurs in the latest build?"
-      description: "You don't need to answer this if this is happening on the latest version."
-      options:
-        - "No"
-        - "Yes"
-    validations:
-      required: false
-
-  - type: dropdown
-    id: commitBuildCheck
-    attributes:
-      label: "Commit build or Release build?"
-      options:
-        - "Release build"
-        - "Commit Build of latest version."
-        - "Older commit build of the latest version."
-    validations:
-      required: true
-
-  - type: dropdown
-    id: knownIssueCheck
-    attributes:
-      label: "Did you check if this issue is already known?"
-      description: "[Click me here to see the Known Issues and Fixes... Please?](https://github.com/ii5601/ii5601Engine/issues) If not, you will automatically be rejected."
-      options:
-        - "No"
-        - "Yes"
-    validations:
-      required: true
-
-  - type: dropdown
-    id: dupeCheck
-    attributes:
-      label: "Did you check for any similar issues?"
-      description: "Check if there is one. Don't report the issue if you find an issue related to this one, or it will be closed as a duplicate. If you answer 'No', you will automatically be rejected."
-      options:
-        - "No"
-        - "Yes"
-    validations:
-      required: true
-
-  - type: textarea
     id: terminal
     attributes:
-      label: "Command Prompt/Terminal/Crash logs (if existing)"
-    validations:
-      required: false
-
-  - type: textarea
-    id: reproduce
-    attributes:
-      label: "Have you identified any steps to reproduce the bug?"
-      description: "If there is, please describe them below in as much detail as possible. Use images if possible."
+      label: "Crash Log or logcat logs (if existing)"
+      render: bash
     validations:
       required: false
 
@@ -81,10 +22,10 @@ body:
     attributes:
       label: "Are you modding a build from source or with Lua?"
       options:
-        - "I'm not modding (Base game issue)"
-        - "Lua"
-        - "Source"
-        - "I'm not modding (Downloaded Modpack Issue)"
+        - Lua
+        - Source
+        - Lua and Source
+        - I am not modding
     validations:
       required: true
 
@@ -93,13 +34,42 @@ body:
     attributes:
       label: "What is your build target?"
       options:
-        - "Windows"
-        - "Linux"
-        - "Mac"
-        - "Mobile | Android"
-        - "Mobile | iOS"
-        - "Flash/Air-based target" #the fuck is this one????
-        - "Neko, HashLink, or other build system"
+        - "Desktop (Linux, Windows or Mac)"
+        - "Android"
+        - "iOS"
+        - "HashLink"
+        - "Flash/AIR"
+        - "Other/Unknown/I don't know"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: psychver
+    attributes:
+      label: "Which plus engine version you're on?"
+      options:
+        - "DevBuild"
+        - "1.3-prerelease"
+        - "1.2"
+        - "1.1"
+        - "1.0.5"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: modver
+    attributes:
+      label: "Which version of Psych is the mod made for? (if you're using one)"
+      options:
+        - "Plus Engine 1.3-prerelease"
+        - "Plus Engine 1.2"
+        - "Plus Engine 1.1"
+        - "Plus Engine 1.0.5"
+        - "Psych Engine 1.0 - 1.0.4"
+        - "Psych Engine 0.7.x"
+        - "Psych Engine 0.6.x"
+        - "Psych Engine older"
+        - "Not using a mod"
     validations:
       required: true
 

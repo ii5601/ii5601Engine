@@ -18,6 +18,7 @@ class OptionsState extends MusicBeatState
 		'Adjust Delay and Combo',
 		'Graphics',
 		'Visuals',
+		#if MODS_ALLOWED 'Themes & Packs', #end
 		'Gameplay',
 		'Legacy',
 		#if MODS_ALLOWED 'Mod Security', #end
@@ -84,6 +85,7 @@ class OptionsState extends MusicBeatState
 			case 'Controls': Language.getPhrase('controls', 'Controls');
 			case 'Graphics': Language.getPhrase('graphics_menu', 'Graphics Settings');
 			case 'Visuals': Language.getPhrase('visuals_menu', 'Visual Settings');
+			case 'Themes & Packs': Language.getPhrase('themes_packs_menu', 'Themes & Resource Packs');
 			case 'Gameplay': Language.getPhrase('gameplay_menu', 'Gameplay Settings');
 			case 'Legacy': Language.getPhrase('legacy_menu', 'Legacy Settings');
 			case 'Mod Security': Language.getPhrase('mod_security_checks_menu', 'Mod Security Checks');
@@ -92,7 +94,7 @@ class OptionsState extends MusicBeatState
 			case 'Mobile': Language.getPhrase('mobile_settings', 'Mobile Settings');
 			default: Language.getPhrase('options_$label', label);
 		};
-		var key:String = label.toLowerCase().replace(' ', '_');
+		var key:String = label == 'Themes & Packs' ? 'themes_packs' : label.toLowerCase().replace(' ', '_');
 		return Language.getPhrase('options.categories.$key.name', fallback);
 	}
 
@@ -105,6 +107,7 @@ class OptionsState extends MusicBeatState
 			case 'Adjust Delay and Combo': Language.getPhrase('description_adjust_delay', 'Adjust note delay, rating offset, and combo placement.');
 			case 'Graphics': Language.getPhrase('description_graphics_menu', 'Change performance and rendering settings.');
 			case 'Visuals': Language.getPhrase('description_visuals_menu', 'Change HUD, camera, and visual preferences.');
+			case 'Themes & Packs': Language.getPhrase('description_themes_packs_menu', 'Change the menu theme and manage installed resource packs.');
 			case 'Gameplay': Language.getPhrase('description_gameplay_menu', 'Change gameplay modifiers and helpers.');
 			case 'Legacy': Language.getPhrase('description_legacy_menu', 'Change compatibility settings for older Psych/Plus behavior.');
 			case 'Mod Security': Language.getPhrase('description_mod_security_checks_menu', 'Change checks used when loading mods.');
@@ -113,7 +116,7 @@ class OptionsState extends MusicBeatState
 			case 'Mobile': Language.getPhrase('description_mobile_settings', 'Change mobile controls and layout settings.');
 			default: '';
 		};
-		var key:String = label.toLowerCase().replace(' ', '_');
+		var key:String = label == 'Themes & Packs' ? 'themes_packs' : label.toLowerCase().replace(' ', '_');
 		return Language.getPhrase('options.categories.$key.description', fallback);
 	}
 
@@ -179,6 +182,10 @@ class OptionsState extends MusicBeatState
 				openSubState(ScriptableSubstate.tryCreate('GraphicsSettingsSubState', new options.GraphicsSettingsSubState()));
 			case 'Visuals':
 				openSubState(ScriptableSubstate.tryCreate('VisualsSettingsSubState', new options.VisualsSettingsSubState()));
+			#if MODS_ALLOWED
+			case 'Themes & Packs':
+				openSubState(ScriptableSubstate.tryCreate('ThemesPacksSubState', new options.ThemesPacksSubState()));
+			#end
 			case 'Gameplay':
 				openSubState(ScriptableSubstate.tryCreate('GameplaySettingsSubState', new options.GameplaySettingsSubState()));
 			case 'Legacy':

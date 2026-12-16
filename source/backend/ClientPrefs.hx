@@ -182,6 +182,9 @@ import mobile.backend.PsychJNI;
 	public var menuAccentColorCustom:Int = 0xFF6F52D8;
 	public var menuDarkTheme:Bool = false;
 	public var menuThemeMode:String = 'Light';
+	#if MODS_ALLOWED
+	public var resourcePack:String = ''; // Active resource pack id ('' = none)
+	#end
 	public var pauseMusic:String = 'Tea Time';
 	public var checkForUpdates:Bool = true;
 	public var comboStacking:Bool = true;

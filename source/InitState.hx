@@ -79,6 +79,11 @@ class InitialState extends MusicBeatState
 		NativeBackend.init();
 
 		ClientPrefs.loadPrefs();
+		#if MODS_ALLOWED
+		backend.ResourcePackManager.scan();
+		if (ClientPrefs.data.resourcePack != null && ClientPrefs.data.resourcePack.length > 0)
+			backend.ResourcePackManager.setActive(ClientPrefs.data.resourcePack);
+		#end
 		#if mobile
 		mobile.backend.MobileScaleMode.refreshAfterFocus();
 		Main.positionDebugOverlays();

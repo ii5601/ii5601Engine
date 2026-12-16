@@ -665,6 +665,12 @@ class Paths
 				&& safeModPathExists(mods(Mods.currentModDirectory + '/' + modKey)))
 				return true;
 
+			#if MODS_ALLOWED
+			// Resource pack overrides take priority over global mods / base game.
+			if (safeModPathExists(ResourcePackManager.resolveOverride(modKey)))
+				return true;
+			#end
+
 			for (mod in Mods.getGlobalMods())
 				if (safeModPathExists(mods('$mod/$modKey')))
 					return true;
@@ -1184,6 +1190,15 @@ class Paths
 			}
 			#end
 		}
+
+		// RESOURCE PACK OVERRIDES: checked after the active mod's own assets,
+		// but before global mods and the base game, so a pack can replace
+		// base visuals/audio without shadowing a loaded mod.
+		#if MODS_ALLOWED
+		var packOverride:String = ResourcePackManager.resolveOverride(key);
+		if (packOverride != null && safeModPathExists(packOverride))
+			return packOverride;
+		#end
 
 		for (mod in Mods.getGlobalMods())
 		{

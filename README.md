@@ -23,6 +23,8 @@
 
 ii5601 Engine is a Plus Engine fork based in Psych 1.0.4 with fixes/UIs of [Psych Continued](https://github.com/MeguminBOT/FNF-PsychEngine) and modcharts like NotITG and compatible with hxcodec videos from Psych mods 0.7.3.
 
+Resource packs can replace supported game assets without running scripts. See [the resource pack guide](docs/resource-packs.md) and [the starter example](example_mods/resourcepacks/ii5601-example/).
+
 [![Discord](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=Join+to+the+&secondaryLabel=Discord&primaryBGColor=%23689bb1&primaryTextColor=%23ffffff&secondaryBGColor=%235665ed&secondaryTextColor=%23ffffff&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2&primaryFontFamily=Arial&primaryTextTransform=capitalize&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&secondaryTextTransform=none&secondaryIcon=discord&secondaryIconColor=%23ffffff&secondaryIconSize=16&secondaryIconPosition=left&scale=0.7&borderRadius=10)](https://discord.gg/EBvUWcMdqV)
 
 </div>

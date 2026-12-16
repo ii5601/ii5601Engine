@@ -1,0 +1,7 @@
+{
+  "id": "ii5601-example",
+  "name": "ii5601 Example Resource Pack",
+  "description": "A starter pack showing the supported resource-pack manifest format.",
+  "version": "1.0.0",
+  "overrides": {}
+}

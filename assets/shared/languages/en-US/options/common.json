@@ -55,6 +55,10 @@
     "mobile": {
       "name": "Mobile",
       "description": "Change mobile controls and layout settings."
+    },
+    "themes_packs": {
+      "name": "Themes & Packs",
+      "description": "Change the menu theme and manage installed resource packs."
     }
   },
   "menus": {
@@ -81,6 +85,16 @@
     "visuals": {
       "title": "Visuals Settings",
       "presence": "Visuals Settings Menu"
+    },
+    "themes_packs": {
+      "title": "Themes & Resource Packs",
+      "presence": "Themes & Packs Menu",
+      "section_title": "Resource Packs",
+      "section_description": "Installed packs can replace supported game resources.",
+      "toggle": "Toggle: {1}",
+      "no_description": "No description.",
+      "no_packs": "No resource packs installed",
+      "no_packs_desc": "Place packs in mods/resourcepacks/<pack>/ with a pack.json manifest."
     },
     "language": { "title": "Language", "presence": "Language Menu" },
     "controls": { "presence": "Controls Menu" },

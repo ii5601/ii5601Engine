@@ -111,6 +111,22 @@
     "name": "Dynamic Controls Color",
     "description": "If checked, the mobile controls color will be set to the notes color in your settings.\n(have effect during gameplay only)"
   },
+  "dark_theme": {
+    "name": "Dark Theme",
+    "description": "Use dark colors for menus and UI panels."
+  },
+  "theme_mode": {
+    "name": "Theme Mode",
+    "description": "Choose between a light or dark menu theme.",
+    "values": {
+      "light": "Light",
+      "dark": "Dark"
+    }
+  },
+  "rescan_packs": {
+    "name": "Rescan Packs",
+    "description": "Rescan the mods/resourcepacks folder for newly installed packs."
+  },
   "enable_3d_cameras": {
     "name": "Enable 3D Cameras",
     "description": "Enables or disables 3D camera functionality.\nDisabling this may improve performance by skipping 3D transformations."

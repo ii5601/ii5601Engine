@@ -19,7 +19,7 @@ typedef LanguageSyncResult =
 class LanguagePackManager
 {
 	public static var remoteIndexUrl:String =
-		'https://raw.githubusercontent.com/Psych-Plus-Team/FNF-PlusEngine/main/assets/shared/languages/index.json';
+		'https://raw.githubusercontent.com/ii5601/ii5601Engine/main/assets/shared/languages/index.json';
 
 	static inline var MAX_INDEX_BYTES:Int = 256 * 1024;
 	static inline var MAX_MANIFEST_BYTES:Int = 256 * 1024;

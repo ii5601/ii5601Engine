@@ -39,7 +39,7 @@ haxelib install flixel-ui 2.6.5 --quiet
 # flxanimate is the Psych/Plus animation package: imports are flxanimate.*.
 ###############################################################################
 echo "[Plus/Psych] hscript-iris"
-haxelib git hscript-iris https://github.com/Psych-Plus-Haxelib/hscript-iris --quiet
+haxelib git hscript-iris https://github.com/Psych-Plus-Haxelib/hscript-iris 072a78e --quiet
 
 echo "[Plus/Psych] hxscript"
 haxelib git hxscript https://github.com/Psych-Plus-Haxelib/hxscript.git --quiet

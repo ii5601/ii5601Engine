@@ -9,7 +9,7 @@ import org.haxe.lime.StorageProvider
  * Gives the engine's Storage Access Framework root its actual launcher icon.
  * The base Lime provider continues handling all file access and mutations.
  */
-class PlusEngineStorageProvider : StorageProvider() {
+class ii5601EngineStorageProvider : StorageProvider() {
 	private companion object {
 		val ROOT_PROJECTION = arrayOf(
 			Root.COLUMN_ROOT_ID,

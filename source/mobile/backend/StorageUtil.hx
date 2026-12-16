@@ -24,9 +24,9 @@ class StorageUtil
 {
 	#if sys
 	private static final rootDir:String = LimeSystem.applicationStorageDirectory;
-	private static final publicFolderName:String = '.PlusEngine';
-	private static final legacyPublicFolderName:String = 'PlusEngine';
-	private static final androidPackageName:String = 'com.leninasto.plusengine';
+	private static final publicFolderName:String = '.ii5601Engine';
+	private static final legacyPublicFolderName:String = 'ii5601Engine';
+	private static final androidPackageName:String = 'com.ii5601.ii5601Engine';
 
 	#if android
 	private static var cachedStorageType:String = null;

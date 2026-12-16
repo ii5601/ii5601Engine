@@ -42,7 +42,7 @@ class InitialState extends MusicBeatState
 		var panelWidth:Int = Std.int(Math.min(640, FlxG.width - 64));
 		var panelX:Float = (FlxG.width - panelWidth) * 0.5;
 		var panelY:Float = FlxG.height * 0.58;
-		var title = new FlxText(panelX, panelY - 58, panelWidth, 'PLUS ENGINE', 28);
+		var title = new FlxText(panelX, panelY - 58, panelWidth, 'ii5601 ENGINE', 28);
 		title.setFormat(Paths.font('vcr.ttf'), 28, FlxColor.WHITE, CENTER);
 		add(title);
 

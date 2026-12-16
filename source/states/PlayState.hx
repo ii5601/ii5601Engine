@@ -1814,7 +1814,7 @@ class PlayState extends MusicBeatState
 
 	function versionLabel():String
 	{
-		var value:String = Language.getPhrase('playstate.hud.version', '{1} ({2}) - Plus Engine v{3}',
+		var value:String = Language.getPhrase('playstate.hud.version', '{1} ({2}) - ii5601 Engine v{3}',
 			[SONG.song, Difficulty.getString(), MainMenuState.plusEngineVersion]);
 		if(BuildInfo.githubDevBuild && BuildInfo.commit.length > 0)
 			value += ' #' + BuildInfo.shortCommit();
@@ -3270,7 +3270,7 @@ class PlayState extends MusicBeatState
 				persistentDraw = false;
 				FlxTimer.globalManager.clear();
 				FlxTween.globalManager.clear();
-				FlxG.camera.setFilters([]);
+				FlxG.camera.filters = null;
 
 				if(GameOverSubstate.deathDelay > 0)
 				{
@@ -5560,7 +5560,7 @@ class PlayState extends MusicBeatState
 		FlxG.stage.removeEventListener(KeyboardEvent.KEY_DOWN, onKeyPress);
 		FlxG.stage.removeEventListener(KeyboardEvent.KEY_UP, onKeyRelease);
 
-		FlxG.camera.setFilters([]);
+		FlxG.camera.filters = null;
 
 		#if FLX_PITCH FlxG.sound.music.pitch = 1; #end
 		FlxG.animationTimeScale = 1;

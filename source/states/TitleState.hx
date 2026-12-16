@@ -376,8 +376,12 @@ class TitleState extends MusicBeatState
 
 					if (titleJSON.backgroundSprite != null && StringTools.trim(titleJSON.backgroundSprite).length > 0)
 					{
-						var bg:FlxSprite = new FlxSprite().loadGraphic(Paths.image(titleJSON.backgroundSprite));
+						var bg:FlxSprite = new FlxSprite().loadGraphic(Paths.image(StringTools.trim(titleJSON.backgroundSprite)));
 						bg.antialiasing = ClientPrefs.data.antialiasing;
+						bg.scrollFactor.set(0, 0);
+						bg.setGraphicSize(Std.int(FlxG.width * 1.125), Std.int(FlxG.height * 1.125));
+						bg.updateHitbox();
+						bg.screenCenter();
 						add(bg);
 					}
 				}
@@ -464,7 +468,7 @@ class TitleState extends MusicBeatState
 		if (swagGoodArray.length == 0)
 			swagGoodArray.push([
 				Language.getPhrase('states.title.intro.fallback_first', 'Psych Engine'),
-				Language.getPhrase('states.title.intro.fallback_second', 'Plus Engine')
+				Language.getPhrase('states.title.intro.fallback_second', 'ii5601 Engine')
 			]);
 
 		return swagGoodArray;
@@ -581,8 +585,23 @@ class TitleState extends MusicBeatState
 					transitioning = true;
 					// FlxG.sound.music.stop();
 
-					new FlxTimer().start(1, function(tmr:FlxTimer)
+					// Fly the logo up and shrink it while the menu is getting ready.
+					if (logoBl != null)
 					{
+						FlxTween.cancelTweensOf(logoBl);
+						FlxTween.cancelTweensOf(logoBl.scale);
+						FlxTween.tween(logoBl, {y: -900}, 0.5, {ease: FlxEase.expoIn});
+						FlxTween.tween(logoBl.scale, {x: 0.45, y: 0.45}, 0.5, {ease: FlxEase.expoIn});
+						FlxTween.tween(logoBl, {alpha: 0}, 0.5, {ease: FlxEase.quadIn});
+					}
+
+					new FlxTimer().start(0.6, function(tmr:FlxTimer)
+					{
+						// Trigger the one-shot drop-in intro on the main menu and skip
+						// both state fades so the logo-to-menu handoff feels continuous.
+						MainMenuState.playIntro = true;
+						FlxTransitionableState.skipNextTransIn = true;
+						FlxTransitionableState.skipNextTransOut = true;
 						MusicBeatState.switchState(MainMenuStateSelector.create());
 						closedState = true;
 					});

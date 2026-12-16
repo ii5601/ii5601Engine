@@ -55,7 +55,7 @@ BOOL CALLBACK findByPID(HWND handle, LPARAM lParam) {
 
 HWND curHandle = 0;
 HANDLE plusEngineInstanceMutex = NULL;
-static const char* PLUS_ENGINE_INSTANCE_PREFIX = "Local\\\\PlusEngine_InstanceSlot_";
+static const char* PLUS_ENGINE_INSTANCE_PREFIX = "Local\\\\ii5601Engine_InstanceSlot_";
 
 void getHandle() {
 	if (curHandle == (HWND)0) {
@@ -112,14 +112,14 @@ class Native
 		#if (cpp && windows)
 		untyped __cpp__('
 			([](int slotCount) {
-				std::string message = "Plus Engine is already running.\\n\\nCurrent instance limit: "
+				std::string message = "ii5601 Engine is already running.\\n\\nCurrent instance limit: "
 					+ std::to_string(slotCount)
 					+ "\\nYou can change the maximum instance slots from Options > Legacy Settings.";
 
 				MessageBoxA(
 					NULL,
 					message.c_str(),
-					"Plus Engine",
+					"ii5601 Engine",
 					MB_OK | MB_ICONEXCLAMATION | MB_SETFOREGROUND
 				);
 			})((int){0})

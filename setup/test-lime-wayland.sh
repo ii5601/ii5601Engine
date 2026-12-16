@@ -38,5 +38,5 @@ if [ -n "$game_path" ]; then
     tail -n 40 "$XDG_RUNTIME_DIR/game.log" >&2
     exit 1
   fi
-  echo "PlusEngine connected to Wayland (exit $status)"
+  echo "ii5601Engine connected to Wayland (exit $status)"
 fi

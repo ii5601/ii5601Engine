@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-	<string name="plus_launcher_recovery_title">Recuperacion</string>
-	<string name="plus_launcher_title">Launcher de Plus Engine</string>
+	<string name="plus_launcher_recovery_title">Crash de ii5601 Engine</string>
+	<string name="plus_launcher_title">Launcher de ii5601 Engine</string>
 	<string name="plus_launcher_subtitle">Elige como quieres iniciar el engine.</string>
 	<string name="plus_launcher_start_game">Iniciar juego</string>
 	<string name="plus_launcher_startup">Inicio</string>
@@ -44,16 +44,22 @@
 	<string name="plus_launcher_game_data">Datos juego</string>
 	<string name="plus_launcher_mods">Mods</string>
 	<string name="plus_launcher_apk">APK</string>
-	<string name="plus_crash_title">Plus Engine se detuvo</string>
-	<string name="plus_crash_subtitle">Puedes reabrir el juego o cerrar esta pantalla.</string>
-	<string name="plus_crash_restart">Volver al launcher</string>
+	<string name="plus_crash_title">El juego se cerro</string>
+	<string name="plus_crash_subtitle">ii5601 Engine encontro un error inesperado y tuvo que detenerse. Puedes reiniciarlo ahora.</string>
+	<string name="plus_crash_summary_title">Que paso</string>
+	<string name="plus_crash_summary_empty">No se guardaron detalles antes de que la app se detuviera.</string>
+	<string name="plus_crash_hint">Reinicia el juego. Si vuelve a pasar, comparte el reporte con el creador.</string>
+	<string name="plus_crash_restart">Reiniciar juego</string>
 	<string name="plus_crash_close">Cerrar</string>
 	<string name="plus_crash_details">Detalles tecnicos</string>
-	<string name="plus_crash_show_details">Ver detalles</string>
-	<string name="plus_crash_hide_details">Ocultar detalles</string>
-	<string name="plus_crash_show_recent_logs">Ver ultimos traces / logs</string>
-	<string name="plus_crash_hide_recent_logs">Ocultar ultimos traces / logs</string>
+	<string name="plus_crash_show_details">Ver detalles tecnicos</string>
+	<string name="plus_crash_hide_details">Ocultar detalles tecnicos</string>
+	<string name="plus_crash_show_recent_logs">Ver ultimos logs</string>
+	<string name="plus_crash_hide_recent_logs">Ocultar ultimos logs</string>
+	<string name="plus_crash_no_recent_logs">No se capturaron lineas de log antes del crash.</string>
+	<string name="plus_crash_copy">Copiar reporte</string>
+	<string name="plus_crash_copied">Reporte copiado</string>
 	<string name="plus_crash_empty">No se escribio ningun reporte. La app se detuvo antes de que Android pudiera guardar los detalles.</string>
-	<string name="plus_crash_send_logs">Enviar logs al creador</string>
-	<string name="plus_crash_share_subject">Reporte de crash de Plus Engine</string>
+	<string name="plus_crash_send_logs">Compartir reporte</string>
+	<string name="plus_crash_share_subject">Reporte de crash de ii5601 Engine</string>
 </resources>

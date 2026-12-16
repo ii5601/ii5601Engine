@@ -41,7 +41,7 @@ REM Plus/Psych runtime - classic engine systems and classic mods.
 REM flxanimate is the Psych/Plus animation package: imports are flxanimate.*.
 REM ============================================================================
 echo [Plus/Psych] hscript-iris
-haxelib git hscript-iris https://github.com/Psych-Plus-Haxelib/hscript-iris.git --quiet
+haxelib git hscript-iris https://github.com/Psych-Plus-Haxelib/hscript-iris.git 072a78e --quiet
 
 echo [Plus/Psych] hxscript
 haxelib git hxscript https://github.com/Psych-Plus-Haxelib/hxscript.git --quiet

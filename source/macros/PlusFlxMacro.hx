@@ -21,10 +21,15 @@ class PlusFlxMacro
 		return fields;
 	}
 
+	/**
+	 * The flixel forks used by this engine already ship a public
+	 * `getCamerasLegacy()`/`drawDebugOnCamera()` API, so these shims are only
+	 * injected when the compiled flixel version is missing them.
+	 */
 	public static macro function buildFlxSprite():Array<Field>
 	{
 		var fields:Array<Field> = Context.getBuildFields();
-		if (!hasField(fields, "getCamerasLegacy"))
+		if (!hasField(fields, "getCamerasLegacy") && !hasInheritedField("getCamerasLegacy"))
 		{
 			fields.push({
 				name: "getCamerasLegacy",
@@ -43,7 +48,7 @@ class PlusFlxMacro
 	public static macro function buildFlxPath():Array<Field>
 	{
 		var fields:Array<Field> = Context.getBuildFields();
-		if (!hasField(fields, "drawDebugOnCamera"))
+		if (!hasField(fields, "drawDebugOnCamera") && !hasInheritedField("drawDebugOnCamera"))
 		{
 			var body:Expr = if (Context.defined("FLX_DEBUG")) macro drawDebug(camera) else macro {};
 			fields.push({
@@ -65,6 +70,30 @@ class PlusFlxMacro
 		for (field in fields)
 			if (field.name == name)
 				return true;
+		return false;
+	}
+
+	/** Checks the superclass chain, so injected compatibility fields can be marked `override`. */
+	static function hasInheritedField(name:String):Bool
+	{
+		var local = Context.getLocalClass();
+		if (local == null)
+			return false;
+		var current = local.get();
+		if (current == null)
+			return false;
+
+		var parent = current.superClass;
+		while (parent != null)
+		{
+			var parentType = parent.t.get();
+			if (parentType == null)
+				return false;
+			for (field in parentType.fields.get())
+				if (field.name == name)
+					return true;
+			parent = parentType.superClass;
+		}
 		return false;
 	}
 }

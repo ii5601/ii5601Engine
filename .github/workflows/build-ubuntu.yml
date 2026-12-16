@@ -83,14 +83,14 @@ jobs:
             find export -maxdepth 4 -type d | sort
             exit 1
           fi
-          tar -C "$out_dir" -czf "dist/FNF-PlusEngine-linux-x64.tar.gz" .
+          tar -C "$out_dir" -czf "dist/ii5601Engine-linux-x64.tar.gz" .
 
       - name: Upload artifact
         if: inputs.target == 'build_linux_x64'
         uses: actions/upload-artifact@v7
         with:
           name: linux-x64-artifact
-          path: dist/FNF-PlusEngine-linux-x64.tar.gz
+          path: dist/ii5601Engine-linux-x64.tar.gz
           if-no-files-found: error
           compression-level: 0
 
@@ -180,18 +180,18 @@ jobs:
           test -n "$sdl_library"
           cp -L "$sdl_library" "$out_dir/libSDL2-2.0.so.0"
           cp /usr/share/doc/libsdl2-2.0-0/copyright "$out_dir/SDL2-LICENSE.txt"
-          cp setup/launch-wayland.sh "$out_dir/PlusEngine-wayland.sh"
-          chmod +x "$out_dir/PlusEngine-wayland.sh"
+          cp setup/launch-wayland.sh "$out_dir/ii5601Engine-wayland.sh"
+          chmod +x "$out_dir/ii5601Engine-wayland.sh"
           patchelf --set-rpath '$ORIGIN' "$out_dir/lime.ndll"
-          bash setup/test-lime-wayland.sh "$out_dir/lime.ndll" "$out_dir/PlusEngine"
-          tar -C "$out_dir" -czf "dist/FNF-PlusEngine-linux-wayland-x64.tar.gz" .
+          bash setup/test-lime-wayland.sh "$out_dir/lime.ndll" "$out_dir/ii5601Engine"
+          tar -C "$out_dir" -czf "dist/ii5601Engine-linux-wayland-x64.tar.gz" .
 
       - name: Upload artifact
         if: inputs.target == 'build_linux_wayland'
         uses: actions/upload-artifact@v7
         with:
           name: linux-wayland-x64-artifact
-          path: dist/FNF-PlusEngine-linux-wayland-x64.tar.gz
+          path: dist/ii5601Engine-linux-wayland-x64.tar.gz
           if-no-files-found: error
           compression-level: 0
 
@@ -304,14 +304,14 @@ jobs:
             find export -maxdepth 6 -type f | sort | tail -n 200
             exit 1
           fi
-          cp "$apk_path" "dist/FNF-PlusEngine-android.apk"
+          cp "$apk_path" "dist/ii5601Engine-android.apk"
 
       - name: Upload artifact
         if: inputs.target == 'build_android'
         uses: actions/upload-artifact@v7
         with:
-          name: android-artifact
-          path: dist/FNF-PlusEngine-android.apk
+          name: ii5601Engine-android
+          path: dist/ii5601Engine-android.apk
           if-no-files-found: error
           compression-level: 0
 

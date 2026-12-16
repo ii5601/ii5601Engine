@@ -2,8 +2,8 @@
   "$schema": 1,
   "$namespace": "errors.crash_handler",
   "titles": {
-    "error": "Error!",
-    "critical_error": "Critical Error!"
+    "error": "ii5601 Engine crashed",
+    "critical_error": "ii5601 Engine crashed (critical)"
   },
   "kinds": {
     "hardcoded": "Hardcoded Error",
@@ -29,7 +29,7 @@
     "first_source_line": "Check the first source line in the stack before the engine loop; that is usually the useful culprit.",
     "rebuild_assets": "If this only happens after editing scripts/classes, rebuild and make sure the exported assets are not stale.",
     "native_crash": "This is a native/critical crash path, so the app could not recover cleanly.",
-    "close_running_build": "If this appeared during build testing, close every running PlusEngine.exe before rebuilding.",
+    "close_running_build": "If this appeared during build testing, close every running ii5601Engine.exe before rebuilding.",
     "disable_mod_scripts": "If mods are enabled, retry with scripts disabled to separate engine crashes from mod-side crashes."
   },
   "null_messages": {
@@ -54,6 +54,7 @@
   },
   "null_error_message": "Null error message (ironic, isn't it?)",
   "original_error": "{1}\n\nOriginal error: {2}",
+  "popup_intro": "ii5601 Engine hit an unexpected error and had to stop.\n\nA full report was saved in the logs folder next to the game.\n\n",
   "unknown_error": "Unknown error",
   "unknown_critical_error": "Unknown critical error",
   "help_inline": "For help, visit: {1}",

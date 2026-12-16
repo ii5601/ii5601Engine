@@ -75,14 +75,14 @@ jobs:
             find export -maxdepth 5 -type d 2>/dev/null | sort || true
             exit 1
           fi
-          ditto -c -k --sequesterRsrc --keepParent "$out_dir" "dist/FNF-PlusEngine-macos-arm64.zip"
+          ditto -c -k --sequesterRsrc --keepParent "$out_dir" "dist/ii5601Engine-macos-arm64.zip"
 
       - name: Upload artifact
         if: inputs.target == 'build_macos_arm64'
         uses: actions/upload-artifact@v7
         with:
           name: macos-arm64-artifact
-          path: dist/FNF-PlusEngine-macos-arm64.zip
+          path: dist/ii5601Engine-macos-arm64.zip
           if-no-files-found: error
           compression-level: 0
 
@@ -137,14 +137,14 @@ jobs:
             find export -maxdepth 5 -type d 2>/dev/null | sort || true
             exit 1
           fi
-          ditto -c -k --sequesterRsrc --keepParent "$out_dir" "dist/FNF-PlusEngine-macos-intel.zip"
+          ditto -c -k --sequesterRsrc --keepParent "$out_dir" "dist/ii5601Engine-macos-intel.zip"
 
       - name: Upload artifact
         if: inputs.target == 'build_macos_intel'
         uses: actions/upload-artifact@v7
         with:
           name: macos-intel-artifact
-          path: dist/FNF-PlusEngine-macos-intel.zip
+          path: dist/ii5601Engine-macos-intel.zip
           if-no-files-found: error
           compression-level: 0
 
@@ -199,14 +199,14 @@ jobs:
             find export -maxdepth 6 -type d 2>/dev/null | sort || true
             exit 1
           fi
-          ditto -c -k --sequesterRsrc --keepParent "$out_dir" "dist/FNF-PlusEngine-ios.zip"
+          ditto -c -k --sequesterRsrc --keepParent "$out_dir" "dist/ii5601Engine-ios.zip"
 
       - name: Upload artifact
         if: inputs.target == 'build_ios'
         uses: actions/upload-artifact@v7
         with:
           name: ios-artifact
-          path: dist/FNF-PlusEngine-ios.zip
+          path: dist/ii5601Engine-ios.zip
           if-no-files-found: error
           compression-level: 0
 

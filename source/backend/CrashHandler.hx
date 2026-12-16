@@ -3,6 +3,7 @@ package backend;
 import openfl.events.UncaughtErrorEvent;
 import openfl.events.ErrorEvent;
 import openfl.errors.Error;
+import flixel.FlxG;
 #if sys
 import sys.FileSystem;
 import sys.io.File;
@@ -23,29 +24,7 @@ class CrashHandler
 	private static final MAX_RECENT_TRACE_LINES:Int = 100;
 	private static var recentTraceLines:Array<String> = [];
 	// Help link/repository to display in the event of a crash
-	public static final HELP_LINK:String = "https://github.com/Psych-Plus-Team/FNF-PlusEngine";
-
-	// Fun error messages for null references
-	static final NULL_ERROR_MESSAGES:Array<String> = [
-		"Oops! The code gods are not pleased... null reference found!",
-		"Houston, we have a null problem!",
-		"Error 404: Object not found (it's just null)",
-		"Congrats! You've discovered the void! (null)",
-		"The object decided to take a vacation (null)",
-		"*sad trombone* null happened",
-		"Null? More like... not cool!",
-		"The object went to buy cigarettes and never came back (null)",
-		"Achievement Unlocked: Find a null reference!",
-		"Null references are stored in the balls",
-		"Bruh moment: null reference detected",
-		"Skill issue: you tried to use a null object",
-		"The object said 'aight imma head out' (null)",
-		"Error: object.exe has stopped working (null)",
-		"Congratulations, you broke it! (null reference)",
-		"The object is on a date with undefined (null)",
-		"Null reference? In MY engine? It's more likely than you think",
-		"Object not found. Did you check under the couch? (null)"
-	];
+	public static final HELP_LINK:String = "https://github.com/ii5601/ii5601Engine";
 
 	static inline function phrase(key:String, fallback:String, ?values:Array<Dynamic>):String
 	{
@@ -57,30 +36,6 @@ class CrashHandler
 		{
 			return fallback;
 		}
-	}
-
-	/**
-	 * Adds a funny prefix to null-related error messages
-	 */
-	static function funnyNullMessage(originalMessage:String):String
-	{
-		if (originalMessage == null)
-			return phrase('null_error_message', "Null error message (ironic, isn't it?)");
-
-		var lowerMsg = originalMessage.toLowerCase();
-		var isNullError = lowerMsg.contains("null")
-			|| lowerMsg.contains("object reference")
-			|| lowerMsg.contains("null pointer")
-			|| lowerMsg.contains("null object");
-
-		if (isNullError)
-		{
-			var index:Int = Std.random(NULL_ERROR_MESSAGES.length);
-			var funnyMsg = phrase('null_messages.$index', NULL_ERROR_MESSAGES[index]);
-			return phrase('original_error', '{1}\n\nOriginal error: {2}', [funnyMsg, originalMessage]);
-		}
-
-		return originalMessage;
 	}
 
 	public static function init():Void
@@ -119,9 +74,6 @@ class CrashHandler
 			var err = cast(e.error, ErrorEvent);
 			m = '${err.text}';
 		}
-
-		// Add funny message for null errors
-		m = funnyNullMessage(m);
 
 		var stack = haxe.CallStack.exceptionStack();
 		var stackLabelArr:Array<String> = [];
@@ -166,9 +118,9 @@ class CrashHandler
 
 		#if DISCORD_ALLOWED DiscordClient.shutdown(); #end
 		#if desktop
-		showCrashAndExit(errorMsg, phrase('titles.error', 'Error!'));
+		showCrashAndExit(errorMsg, phrase('titles.error', 'ii5601 Engine crashed'));
 		#else
-		showCrashAndExit(buildCrashLog(errorMsg, priorTrace), phrase('titles.error', 'Error!'));
+		showCrashAndExit(buildCrashLog(errorMsg, priorTrace), phrase('titles.error', 'ii5601 Engine crashed'));
 		#end
 	}
 
@@ -180,16 +132,13 @@ class CrashHandler
 
 		var crashMessage:String = phrase('unknown_critical_error', 'Unknown critical error');
 		if (message != null && Std.string(message).length > 0)
-		{
-			// Add funny message for null errors
-			crashMessage = funnyNullMessage(Std.string(message));
-		}
+			crashMessage = Std.string(message);
 
 		var priorTrace:String = getRecentTraceLog();
 		var errorLog = formatCrashText(phrase('kinds.critical_hardcoded', 'Critical Hardcoded Error'), crashMessage,
 			haxe.CallStack.toString(haxe.CallStack.exceptionStack(true)), [
 			phrase('tips.native_crash', 'This is a native/critical crash path, so the app could not recover cleanly.'),
-			phrase('tips.close_running_build', 'If this appeared during build testing, close every running PlusEngine.exe before rebuilding.'),
+			phrase('tips.close_running_build', 'If this appeared during build testing, close every running ii5601Engine.exe before rebuilding.'),
 			phrase('tips.disable_mod_scripts', 'If mods are enabled, retry with scripts disabled to separate engine crashes from mod-side crashes.')
 		]);
 
@@ -205,9 +154,9 @@ class CrashHandler
 
 		#if DISCORD_ALLOWED DiscordClient.shutdown(); #end
 		#if desktop
-		showCrashAndExit(errorLog, phrase('titles.critical_error', 'Critical Error!'));
+		showCrashAndExit(errorLog, phrase('titles.critical_error', 'ii5601 Engine crashed (critical)'));
 		#else
-		showCrashAndExit(buildCrashLog(errorLog, priorTrace), phrase('titles.critical_error', 'Critical Error!'));
+		showCrashAndExit(buildCrashLog(errorLog, priorTrace), phrase('titles.critical_error', 'ii5601 Engine crashed (critical)'));
 		#end
 	}
 	#end
@@ -262,6 +211,19 @@ class CrashHandler
 
 	private static function showCrashAndExit(message:String, title:String):Void
 	{
+		// Silence any music or sound effects that were still playing when the
+		// error happened, so the crash screen is not accompanied by stray audio.
+		try
+		{
+			if (FlxG.sound != null)
+			{
+				FlxG.sound.muted = true;
+				if (FlxG.sound.music != null)
+					FlxG.sound.music.stop();
+			}
+		}
+		catch (_:Dynamic) {}
+
 		#if android
 		// The Android bridge starts a recovery Activity in a separate process and
 		// terminates this broken game process after that Activity has had time to open.
@@ -269,7 +231,7 @@ class CrashHandler
 			return;
 		#end
 
-		CoolUtil.showPopUp(message, title);
+		CoolUtil.showPopUp(phrase('popup_intro', 'ii5601 Engine hit an unexpected error and had to stop.\n\n') + message, title);
 		lime.system.System.exit(1);
 	}
 
@@ -307,7 +269,7 @@ class CrashHandler
 	{
 		try
 		{
-			return lime.system.JNI.createStaticMethod('com/leninasto/plusengine/EngineAndroidBridge', 'showHaxeCrash',
+			return lime.system.JNI.createStaticMethod('com/ii5601/ii5601Engine/EngineAndroidBridge', 'showHaxeCrash',
 				'(Ljava/lang/String;Ljava/lang/String;)Z', false, true)(title, message);
 		}
 		catch (e:Dynamic)

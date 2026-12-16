@@ -2,6 +2,8 @@ package ::APP_PACKAGE::
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInfo
@@ -43,6 +45,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -71,12 +74,12 @@ import kotlin.system.exitProcess
 
 object EngineAndroidBridge {
 	private const val TAG = "EngineAndroidBridge"
-	private const val CRASH_FILE = "plus_engine_last_crash.txt"
+	private const val CRASH_FILE = "ii5601_engine_last_crash.txt"
 	private const val MAX_REPORT_CHARS = 60000
-	private const val PREFS_NAME = "plus_engine_launcher"
+	private const val PREFS_NAME = "ii5601_engine_launcher"
 	private const val PREF_SHOW_LAUNCHER = "show_launcher"
 	private const val PREF_AUTO_START = "auto_start"
-	const val EXTRA_CRASH_FILE = "plus.engine.extra.CRASH_FILE"
+	const val EXTRA_CRASH_FILE = "ii5601.engine.extra.CRASH_FILE"
 	private val crashActivityStarted = AtomicBoolean(false)
 
 	@JvmStatic
@@ -130,7 +133,7 @@ object EngineAndroidBridge {
 		val formattedReport = buildString {
 			appendLine("Time: $timestamp")
 			appendLine("Package: ${context.packageName}")
-			appendLine("Source: Plus Engine Haxe crash handler")
+			appendLine("Source: ii5601 Engine Haxe crash handler")
 			if (!title.isNullOrBlank()) appendLine("Title: $title")
 			appendLine()
 			appendLine(report ?: "No Haxe crash report was provided.")
@@ -156,7 +159,7 @@ object EngineAndroidBridge {
 			} catch (_: InterruptedException) {
 			}
 			Process.killProcess(gamePid)
-		}, "PlusEngine-crash-exit").apply {
+		}, "ii5601Engine-crash-exit").apply {
 			isDaemon = false
 			start()
 		}
@@ -240,59 +243,190 @@ private fun CrashRecoveryScreen(report: String, onRestart: () -> Unit, onSendLog
 	var showDetails by remember { mutableStateOf(false) }
 	var showRecentLogs by remember { mutableStateOf(false) }
 	val context = LocalContext.current
-	val recentLogs = remember(report) { extractRecentLogs(report) }
+	val summary = remember(report) { summarizeReport(report) }
+	val recentLogs = remember(report) { extractRecentLogs(report, context.getString(R.string.plus_crash_no_recent_logs)) }
+
 	Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
 		Box(
-			modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f), MaterialTheme.colorScheme.background))).padding(24.dp),
+			modifier = Modifier.fillMaxSize()
+				.background(Brush.verticalGradient(listOf(MaterialTheme.colorScheme.error.copy(alpha = 0.14f), MaterialTheme.colorScheme.background)))
+				.padding(20.dp),
 			contentAlignment = Alignment.Center
 		) {
 			Card(
-				modifier = Modifier.fillMaxWidth().heightIn(max = 680.dp), shape = RoundedCornerShape(28.dp),
+				modifier = Modifier.fillMaxWidth().heightIn(max = 720.dp), shape = RoundedCornerShape(28.dp),
 				colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
 			) {
-				Column(modifier = Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+				Column(
+					modifier = Modifier.verticalScroll(rememberScrollState()).padding(22.dp),
+					verticalArrangement = Arrangement.spacedBy(14.dp)
+				) {
 					Row(verticalAlignment = Alignment.CenterVertically) {
 						Box(modifier = Modifier.size(56.dp).clip(CircleShape).background(MaterialTheme.colorScheme.error.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-							Icon(Icons.Rounded.ErrorOutline, null, modifier = Modifier.size(30.dp), tint = MaterialTheme.colorScheme.error)
+							Icon(Icons.Rounded.ErrorOutline, null, modifier = Modifier.size(32.dp), tint = MaterialTheme.colorScheme.error)
 						}
 						Spacer(Modifier.width(16.dp))
 						Column {
 							Text(context.getString(R.string.plus_crash_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-							Text(context.getString(R.string.plus_crash_subtitle), color = MaterialTheme.colorScheme.onSurfaceVariant)
+							Text(context.getString(R.string.plus_crash_subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 						}
 					}
-					Button(onClick = onRestart, modifier = Modifier.fillMaxWidth()) { Text(context.getString(R.string.plus_crash_restart)) }
+
+					Column(
+						modifier = Modifier.fillMaxWidth()
+							.background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
+							.padding(16.dp),
+						verticalArrangement = Arrangement.spacedBy(6.dp)
+					) {
+						Text(
+							context.getString(R.string.plus_crash_summary_title),
+							style = MaterialTheme.typography.labelLarge,
+							fontWeight = FontWeight.SemiBold,
+							color = MaterialTheme.colorScheme.onErrorContainer
+						)
+						if (summary.kind.isNotBlank()) {
+							Text(
+								summary.kind,
+								style = MaterialTheme.typography.titleSmall,
+								fontWeight = FontWeight.Bold,
+								color = MaterialTheme.colorScheme.onErrorContainer
+							)
+						}
+						SelectionContainer {
+							Text(
+								summary.message.ifBlank { context.getString(R.string.plus_crash_summary_empty) },
+								style = MaterialTheme.typography.bodyMedium,
+								color = MaterialTheme.colorScheme.onErrorContainer
+							)
+						}
+					}
+
+					Text(
+						context.getString(R.string.plus_crash_hint),
+						style = MaterialTheme.typography.bodySmall,
+						color = MaterialTheme.colorScheme.onSurfaceVariant
+					)
+
+					Button(onClick = onRestart, modifier = Modifier.fillMaxWidth()) {
+						Text(context.getString(R.string.plus_crash_restart))
+					}
 					OutlinedButton(onClick = onSendLogs, modifier = Modifier.fillMaxWidth()) {
 						Icon(Icons.AutoMirrored.Rounded.Send, null, modifier = Modifier.size(18.dp))
 						Spacer(Modifier.width(8.dp))
 						Text(context.getString(R.string.plus_crash_send_logs))
 					}
-					OutlinedButton(onClick = { showDetails = !showDetails }, modifier = Modifier.fillMaxWidth()) {
-						Text(context.getString(if (showDetails) R.string.plus_crash_hide_details else R.string.plus_crash_show_details))
-					}
-					OutlinedButton(onClick = { showRecentLogs = !showRecentLogs }, modifier = Modifier.fillMaxWidth()) {
-						Text(context.getString(if (showRecentLogs) R.string.plus_crash_hide_recent_logs else R.string.plus_crash_show_recent_logs))
-					}
-					if (showRecentLogs) {
-						SelectionContainer {
-							Text(recentLogs, modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 360.dp).verticalScroll(rememberScrollState()).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(14.dp)).padding(14.dp), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
+					Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+						OutlinedButton(
+							onClick = {
+								val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+								clipboard?.setPrimaryClip(ClipData.newPlainText("ii5601 Engine crash report", report))
+								Toast.makeText(context, context.getString(R.string.plus_crash_copied), Toast.LENGTH_SHORT).show()
+							},
+							modifier = Modifier.weight(1f)
+						) {
+							Text(context.getString(R.string.plus_crash_copy))
+						}
+						OutlinedButton(onClick = { showDetails = !showDetails }, modifier = Modifier.weight(1f)) {
+							Text(context.getString(if (showDetails) R.string.plus_crash_hide_details else R.string.plus_crash_show_details))
 						}
 					}
+
 					if (showDetails) {
 						SelectionContainer {
-							Text(report, modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 360.dp).verticalScroll(rememberScrollState()).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(14.dp)).padding(14.dp), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
+							Text(
+								report,
+								modifier = Modifier.fillMaxWidth()
+									.heightIn(min = 140.dp, max = 320.dp)
+									.verticalScroll(rememberScrollState())
+									.background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(14.dp))
+									.padding(14.dp),
+								fontFamily = FontFamily.Monospace,
+								style = MaterialTheme.typography.bodySmall
+							)
+						}
+						TextButton(onClick = { showRecentLogs = !showRecentLogs }, modifier = Modifier.fillMaxWidth()) {
+							Text(context.getString(if (showRecentLogs) R.string.plus_crash_hide_recent_logs else R.string.plus_crash_show_recent_logs))
+						}
+						if (showRecentLogs) {
+							SelectionContainer {
+								Text(
+									recentLogs,
+									modifier = Modifier.fillMaxWidth()
+										.heightIn(min = 120.dp, max = 280.dp)
+										.verticalScroll(rememberScrollState())
+										.background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(14.dp))
+										.padding(14.dp),
+									fontFamily = FontFamily.Monospace,
+									style = MaterialTheme.typography.bodySmall
+								)
+							}
 						}
 					}
-					OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(context.getString(R.string.plus_crash_close)) }
+
+					OutlinedButton(
+						onClick = onClose,
+						modifier = Modifier.fillMaxWidth(),
+						colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+					) {
+						Text(context.getString(R.string.plus_crash_close))
+					}
 				}
 			}
 		}
 	}
 }
 
-private fun extractRecentLogs(report: String): String {
+private data class CrashSummary(val kind: String, val message: String)
+
+/** Pulls the readable error kind and message out of the saved crash report. */
+private fun summarizeReport(report: String): CrashSummary {
+	val lines = report.lines()
+	var kind = ""
+	var message = ""
+	var index = 0
+
+	while (index < lines.size) {
+		val line = lines[index].trim()
+		if (line.startsWith("ERROR:")) {
+			kind = line.removePrefix("ERROR:").trim()
+		} else if (line == "Message:") {
+			val builder = StringBuilder()
+			index++
+			while (index < lines.size) {
+				val value = lines[index]
+				val trimmed = value.trim()
+				if (trimmed.isEmpty() || trimmed == "Trace:" || trimmed == "Tips:" || trimmed.startsWith("Need help?"))
+					break
+				if (builder.isNotEmpty())
+					builder.append('\n')
+				builder.append(value)
+				index++
+			}
+			message = builder.toString().trim()
+			break
+		}
+		index++
+	}
+
+	if (message.isBlank()) {
+		message = lines.asSequence()
+			.map { it.trim() }
+			.firstOrNull {
+				it.isNotBlank()
+					&& !it.startsWith("Time:")
+					&& !it.startsWith("Package:")
+					&& !it.startsWith("Source:")
+					&& !it.startsWith("Title:")
+			}
+			?: ""
+	}
+
+	return CrashSummary(kind, message)
+}
+
+private fun extractRecentLogs(report: String, fallback: String): String {
 	val marker = "Recent trace lines before crash"
 	val start = report.indexOf(marker)
-	if (start < 0) return "No recent trace lines were captured before this crash."
+	if (start < 0) return fallback
 	return report.substring(start).removeSuffix("\n========================")
 }

@@ -99,7 +99,7 @@ class EngineLauncherActivity : ComponentActivity() {
 	private companion object {
 		private const val DOCUMENTS_UI_BROWSE_ACTION = "android.provider.action.BROWSE"
 		private const val EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.documents"
-		private const val PREFS_NAME = "plus_engine_launcher"
+		private const val PREFS_NAME = "ii5601_engine_launcher"
 		private const val PREF_SHOW_LAUNCHER = "show_launcher"
 		private const val PREF_AUTO_START = "auto_start"
 		private const val PRIMARY_ROOT_ID = "primary"
@@ -232,7 +232,7 @@ class EngineLauncherActivity : ComponentActivity() {
 	}
 
 	private fun getPublicEngineDirectory(): File {
-		return File(getSharedStorageRoot(), ".PlusEngine")
+		return File(getSharedStorageRoot(), ".ii5601Engine")
 	}
 
 	private fun openFolderInFiles(folder: File) {
@@ -411,7 +411,7 @@ class EngineLauncherActivity : ComponentActivity() {
 
 	private fun refreshStorage() {
 		storageRows = listOf(StorageItem(getString(R.string.plus_launcher_ready), "..."))
-		thread(name = "PlusStorageScan") {
+		thread(name = "II5601StorageScan") {
 			val rows = listOf(
 				StorageItem(getString(R.string.plus_launcher_app_data), formatBytes(sizeOf(filesDir.parentFile))),
 				StorageItem(getString(R.string.plus_launcher_game_data), formatBytes(sizeOf(getGameDataDirectory()))),
@@ -447,9 +447,9 @@ class EngineLauncherActivity : ComponentActivity() {
 
 	private fun checkForUpdates() {
 		updateState = updateState.copy(status = getString(R.string.plus_launcher_checking), checking = true)
-		thread(name = "PlusUpdateCheck") {
+		thread(name = "II5601UpdateCheck") {
 			val result = runCatching {
-				val remoteVersion = readText("https://raw.githubusercontent.com/Psych-Plus-Team/FNF-PlusEngine/refs/heads/main/gitVersion.txt")
+				val remoteVersion = readText("https://raw.githubusercontent.com/ii5601/ii5601Engine/refs/heads/main/gitVersion.txt")
 					.lineSequence()
 					.firstOrNull()
 					.orEmpty()
@@ -477,7 +477,7 @@ class EngineLauncherActivity : ComponentActivity() {
 	}
 
 	private fun findLatestApkUrl(): String? {
-		val json = JSONObject(readText("https://api.github.com/repos/Psych-Plus-Team/FNF-PlusEngine/releases/latest"))
+		val json = JSONObject(readText("https://api.github.com/repos/ii5601/ii5601Engine/releases/latest"))
 		val assets = json.optJSONArray("assets") ?: return null
 		for (i in 0 until assets.length()) {
 			val asset = assets.optJSONObject(i) ?: continue
@@ -493,7 +493,7 @@ class EngineLauncherActivity : ComponentActivity() {
 			connectTimeout = 8000
 			readTimeout = 10000
 			requestMethod = "GET"
-			setRequestProperty("User-Agent", "PlusEngine-AndroidLauncher/${BuildConfig.VERSION_NAME}")
+			setRequestProperty("User-Agent", "ii5601Engine-AndroidLauncher/${BuildConfig.VERSION_NAME}")
 		}
 		return connection.inputStream.bufferedReader().use { it.readText() }
 	}
@@ -520,10 +520,10 @@ class EngineLauncherActivity : ComponentActivity() {
 			return
 		}
 
-		val fileName = "PlusEngine-${updateState.latestVersion.ifBlank { "latest" }}.apk"
+		val fileName = "ii5601Engine-android.apk"
 		val request = DownloadManager.Request(Uri.parse(url))
 			.setTitle(fileName)
-			.setDescription("Plus Engine")
+			.setDescription("ii5601 Engine")
 			.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
 			.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
 			.setAllowedOverMetered(true)
@@ -576,7 +576,7 @@ class EngineLauncherActivity : ComponentActivity() {
 
 	private fun openGithub() {
 		runCatching {
-			startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Psych-Plus-Team/FNF-PlusEngine")))
+			startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/ii5601/ii5601Engine")))
 		}
 	}
 

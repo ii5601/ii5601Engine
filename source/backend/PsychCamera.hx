@@ -175,11 +175,8 @@ class PsychCamera extends FlxCamera
 		// trace('lerp on this frame: $mult');
 	}
 
-	override function set_followLerp(value:Float)
-	{
-		return followLerp = value;
-	}
-
+	// NOTE: FlxCamera (HaxeFlixel 6.x) exposes `followLerp` as a plain field,
+	// so there is no accessor to override here anymore.
 	override public function snapToTarget():Void
 	{
 		super.snapToTarget();

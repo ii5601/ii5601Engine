@@ -362,7 +362,7 @@ class WindowsAPI
 			+ "$toast.Tag = 'Test1';"
 			+ "$toast.Group = 'Test2';"
 			+ "$notifier = [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('"
-			+ psQuote("Plus Engine: " + title)
+			+ psQuote("ii5601 Engine: " + title)
 			+ ");"
 			+ "$notifier.Show($toast);}\"";
 

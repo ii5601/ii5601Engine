@@ -9,10 +9,10 @@
 
 [![Play Console](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=Disertifikasi+oleh&secondaryLabel=Play+Console&primaryBGColor=%23ffffff&primaryTextColor=%2368a4f1&secondaryBGColor=%23488fef&secondaryTextColor=%23ffffff&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2&primaryFontFamily=Arial&primaryTextTransform=capitalize&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&secondaryTextTransform=none&secondaryIcon=googleplay&secondaryIconColor=%23ffffff&secondaryIconSize=16&secondaryIconPosition=left&scale=0.7&borderRadius=10)](https://developer.android.com/distribute/console)
 
-[![License](https://img.shields.io/github/license/LeninAsto/FNF-PlusEngine)](LICENSE)
-[![GitHub release](https://img.shields.io/github/v/release/LeninAsto/FNF-PlusEngine)](https://github.com/LeninAsto/FNF-PlusEngine/releases)
-[![GitHub issues](https://img.shields.io/github/issues/LeninAsto/FNF-PlusEngine)](https://github.com/LeninAsto/FNF-PlusEngine/issues)
-[![GitHub pull requests](https://img.shields.io/github/issues-pr/LeninAsto/FNF-PlusEngine)](https://github.com/LeninAsto/FNF-PlusEngine/pulls)
+[![License](https://img.shields.io/github/license/ii5601/ii5601Engine)](LICENSE)
+[![GitHub release](https://img.shields.io/github/v/release/ii5601/ii5601Engine)](https://github.com/ii5601/ii5601Engine/releases)
+[![GitHub issues](https://img.shields.io/github/issues/ii5601/ii5601Engine)](https://github.com/ii5601/ii5601Engine/issues)
+[![GitHub pull requests](https://img.shields.io/github/issues-pr/ii5601/ii5601Engine)](https://github.com/ii5601/ii5601Engine/pulls)
 
 [![Android](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=+&secondaryLabel=Android&primaryBGColor=%2322ce75&primaryTextColor=%23FFFFFF&secondaryBGColor=%2332de84&secondaryTextColor=%23FFFFFF&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2.5&primaryFontFamily=Arial&primaryTextTransform=capitalize&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&secondaryTextTransform=capitalize&secondaryIcon=android&secondaryIconColor=%23FFFFFF&secondaryIconSize=16&secondaryIconPosition=left&scale=0.7&borderRadius=10)](https://www.android.com/)
 [![iOS](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=+&secondaryLabel=iOS&primaryBGColor=%231c1c1c&primaryTextColor=%23FFFFFF&secondaryBGColor=%23000000&secondaryTextColor=%23FFFFFF&primaryFontSize=12&primaryFontWeight=700&primaryLetterSpacing=2.5&primaryFontFamily=Arial&primaryTextTransform=none&secondaryFontSize=12&secondaryFontWeight=700&secondaryLetterSpacing=2&secondaryFontFamily=Arial&secondaryTextTransform=none&secondaryIcon=ios&secondaryIconColor=%23FFFFFF&secondaryIconSize=16&secondaryIconPosition=left&scale=0.7&borderRadius=10)](https://www.apple.com/ios/)
@@ -28,8 +28,8 @@ Mesin berbasis Psych 1.0.4 dengan perbaikan dan UI dari [Psych Continued](https:
 
 ### Kontributor Psych - Plus Engine secara umum:
 
-<a href="https://github.com/Psych-Plus-Team/FNF-PlusEngine/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=Psych-Plus-Team/FNF-PlusEngine&max=10" />
+<a href="https://github.com/ii5601/ii5601Engine/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=ii5601/ii5601Engine&max=10" />
   Dan 100+ lainnya...
 </a>
 

@@ -27,6 +27,9 @@ class MainMenuState extends MusicBeatState
 	public static var curSelected:Int = 0;
 	public static var curColumn:MainMenuColumn = MainMenuColumn.CENTER;
 
+	/** Set to true by TitleState so the menu plays its drop-in intro exactly once. */
+	public static var playIntro:Bool = false;
+
 	public var allowMouse:Bool = true; // Turn this off to block mouse movement in menus
 
 	public var menuItems:PlusMainMenuItemGroup;
@@ -70,6 +73,14 @@ class MainMenuState extends MusicBeatState
 
 	override function create()
 	{
+		final doIntro:Bool = playIntro;
+		playIntro = false;
+		if (doIntro)
+		{
+			// Keep the transition continuous with TitleState's logo fly-up.
+			FlxTransitionableState.skipNextTransIn = true;
+			FlxTransitionableState.skipNextTransOut = true;
+		}
 		super.create();
 		usePlusLayout = false;
 
@@ -83,10 +94,12 @@ class MainMenuState extends MusicBeatState
 		persistentUpdate = persistentDraw = true;
 
 		var yScroll:Float = 0.25;
-		var bg:FlxSprite = new FlxSprite(-80).loadGraphic(Paths.image('menuBG'));
+		// Static blurred ii5601 corridor background. It is loaded once and never
+		// scrolls, so transitions cannot reveal a second background layer.
+		var bg:FlxSprite = new FlxSprite().loadGraphic(Paths.image('menuBGii5601'));
 		bg.antialiasing = ClientPrefs.data.antialiasing;
-		bg.scrollFactor.set(0, yScroll);
-		bg.setGraphicSize(Std.int(bg.width * 1.175));
+		bg.scrollFactor.set(0, 0);
+		bg.setGraphicSize(Std.int(FlxG.width * 1.125), Std.int(FlxG.height * 1.125));
 		bg.updateHitbox();
 		bg.screenCenter();
 		add(bg);
@@ -94,14 +107,13 @@ class MainMenuState extends MusicBeatState
 		camFollow = new FlxObject(0, 0, 1, 1);
 		add(camFollow);
 
-		magenta = new FlxSprite(-80).loadGraphic(Paths.image('menuDesat'));
-		magenta.antialiasing = ClientPrefs.data.antialiasing;
-		magenta.scrollFactor.set(0, yScroll);
-		magenta.setGraphicSize(Std.int(magenta.width * 1.175));
+		// Solid color confirmation flash. Previously this used the full menuDesat
+		// image, which appeared as a second background whenever it flickered in.
+		magenta = new FlxSprite().makeGraphic(1, 1, 0xFFfd719b);
+		magenta.scale.set(FlxG.width, FlxG.height);
 		magenta.updateHitbox();
-		magenta.screenCenter();
+		magenta.scrollFactor.set();
 		magenta.visible = false;
-		magenta.color = 0xFFfd719b;
 		add(magenta);
 		if (usePlusLayout)
 			createPlusDecor();
@@ -168,6 +180,8 @@ class MainMenuState extends MusicBeatState
 			add(buildVer);
 		}
 		changeItem();
+		if (doIntro)
+			playMenuIntro();
 
 		#if ACHIEVEMENTS_ALLOWED
 		// Unlocks "Freaky on a Friday Night" achievement if it's a Friday and between 18:00 PM and 23:59 PM
@@ -193,6 +207,45 @@ class MainMenuState extends MusicBeatState
 
 		addTouchPad('NONE', 'E_X');
 
+	}
+
+	/**
+	 * Drops every menu option from above the screen, one after another.
+	 * Used together with the logo flying away on the title screen.
+	 */
+	function playMenuIntro():Void
+	{
+		if (menuItems == null || menuItems.members == null)
+			return;
+
+		for (i in 0...menuItems.members.length)
+		{
+			var spr:FlxSprite = menuItems.members[i];
+			if (spr == null)
+				continue;
+			var targetY:Float = spr.y;
+			spr.y = targetY - FlxG.height - 80;
+			spr.alpha = 0;
+			FlxTween.tween(spr, {y: targetY, alpha: 1}, 0.55, {
+				ease: FlxEase.backOut,
+				startDelay: i * 0.06
+			});
+		}
+
+		var extraIndex:Int = menuItems.members.length;
+		for (item in [leftItem, rightItem])
+		{
+			if (item == null)
+				continue;
+			var extraTargetY:Float = item.y;
+			item.y = extraTargetY - FlxG.height - 80;
+			item.alpha = 0;
+			FlxTween.tween(item, {y: extraTargetY, alpha: 1}, 0.55, {
+				ease: FlxEase.backOut,
+				startDelay: extraIndex * 0.06
+			});
+			extraIndex++;
+		}
 	}
 
 	function createPlusDecor():Void

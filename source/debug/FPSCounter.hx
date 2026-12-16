@@ -281,7 +281,7 @@ class FPSCounter extends Sprite
 		if (debugLevel >= 4)
 			setBox(index++, 'OpenFL - ' + graphicsLabel
 				+ '\n' + audioLabel
-				+ '\nPlus Engine v' + MainMenuState.plusEngineVersion
+				+ '\nii5601 Engine v' + MainMenuState.plusEngineVersion
 				+ '\nPsych v' + MainMenuState.psychEngineVersion, true);
 
 		hideUnusedBoxes(index);
@@ -488,8 +488,8 @@ class FPSCounter extends Sprite
 		#if sys
 		var loaded:Bool = false;
 		// Intentar obtener información desde la API de GitHub
-		var http = new Http('https://api.github.com/repos/Psych-Plus-Team/FNF-PlusEngine/commits?per_page=1');
-		http.addHeader('User-Agent', 'FNF-PlusEngine');
+		var http = new Http('https://api.github.com/repos/ii5601/ii5601Engine/commits?per_page=1');
+		http.addHeader('User-Agent', 'ii5601Engine');
 
 		http.onData = function(data:String)
 		{

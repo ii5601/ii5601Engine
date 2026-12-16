@@ -67,13 +67,13 @@ jobs:
             Get-ChildItem -Path export -Directory -Recurse -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
             exit 1
           }
-          Compress-Archive -Path (Join-Path $outDir.FullName '*') -DestinationPath "dist/FNF-PlusEngine-windows-x64.zip" -Force
+          Compress-Archive -Path (Join-Path $outDir.FullName '*') -DestinationPath "dist/ii5601Engine-windows-x64.zip" -Force
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
           name: windows-x64-artifact
-          path: dist/FNF-PlusEngine-windows-x64.zip
+          path: dist/ii5601Engine-windows-x64.zip
           if-no-files-found: error
           compression-level: 0
 

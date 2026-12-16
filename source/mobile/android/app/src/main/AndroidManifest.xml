@@ -98,7 +98,7 @@
 
 		::if (SHARE_FILES)::
 		<provider
-			android:name="::APP_PACKAGE::.PlusEngineStorageProvider"
+			android:name="::APP_PACKAGE::.ii5601EngineStorageProvider"
 			android:authorities="::APP_PACKAGE::.documentsprovider"
 			android:exported="true"
 			android:grantUriPermissions="true"

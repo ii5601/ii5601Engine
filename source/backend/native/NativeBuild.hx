@@ -43,8 +43,8 @@ class NativeBuild
 		if (Context.defined('windows'))
 		{
 			var iconDir = xmlPath(Path.join([projectDir, 'art/icons']));
-			var iconPath = xmlPath(Path.join([projectDir, 'art/icons/PlusEngine.ico']));
-			var resourcePath = xmlPath(Path.join([projectDir, 'art/icons/PlusEngine.rc']));
+			var iconPath = xmlPath(Path.join([projectDir, 'art/icons/ii5601Engine.ico']));
+			var resourcePath = xmlPath(Path.join([projectDir, 'art/icons/ii5601Engine.rc']));
 			xml += '<files id="rc"><compilerflag value="-I$iconDir"/>'
 				+ '<file name="$resourcePath"><depend name="$iconPath"/></file></files>';
 		}

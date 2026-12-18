@@ -754,9 +754,9 @@ class TitleState extends MusicBeatState
 				case 2:
 					createCoolText([Language.getPhrase('states.title.intro.psych_engine_by', 'Psych Engine by'), 'Shadow Mario'], -90);
 				case 3:
-					createCoolText([Language.getPhrase('states.title.intro.psych_continued_by', 'Psych Continued by'), 'Autistic Lulu'], 80);
-				case 4:
 					createCoolText([Language.getPhrase('states.title.intro.plus_engine_by', 'Plus Engine by'), 'Lenin Asto'], 250);
+				case 4:
+					createCoolText([Language.getPhrase('states.title.intro.ii5601_engine_by', 'ii5601 Engine by'), 'ii5601'], 250);
 				case 5:
 					deleteCoolText();
 				case 6:

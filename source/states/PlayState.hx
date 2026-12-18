@@ -362,7 +362,21 @@ class PlayState extends MusicBeatState
 
 	// Lua shit
 	public static var instance:PlayState;
+	/** First mod script error encountered while the initial gameplay state is being built. */
+	public static var modStartupScriptError:String = null;
+	public static var loadingModStartupScripts:Bool = false;
+	static var recoveringFromModStartupError:Bool = false;
 	#if LUA_ALLOWED public var luaArray:Array<FunkinLua> = []; #end
+
+	public static function reportModStartupScriptError(file:String, details:String):Bool
+	{
+		if (!loadingModStartupScripts || file == null || backend.Paths.getModFolderNameFromPath(file) == null)
+			return false;
+
+		if (modStartupScriptError == null)
+			modStartupScriptError = '$file\n\n$details';
+		return true;
+	}
 
 	#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
 	private var luaDebugGroup:FlxTypedGroup<psychlua.backend.DebugLuaText>;
@@ -391,6 +405,9 @@ class PlayState extends MusicBeatState
 
 	override public function create()
 	{
+		modStartupScriptError = null;
+		loadingModStartupScripts = true;
+		recoveringFromModStartupError = false;
 		//trace('Playback Rate: ' + playbackRate);
 		gameplayStateGuard = new backend.GameplayStateGuard();
 		_lastLoadedModDirectory = Mods.currentModDirectory;
@@ -835,7 +852,8 @@ class PlayState extends MusicBeatState
 			eventNotes.sort(sortByTime);
 		}
 
-		startCallback();
+		if (modStartupScriptError == null)
+			startCallback();
 		RecalculateRating(false, false);
 
 		FlxG.stage.addEventListener(KeyboardEvent.KEY_DOWN, onKeyPress);
@@ -884,7 +902,20 @@ class PlayState extends MusicBeatState
 		initBreakTimerHud();
 
 		if(eventNotes.length < 1) checkEventNote();
-		versionText.cameras = [camOther];
+		if (versionText != null)
+			versionText.cameras = [camOther];
+
+		loadingModStartupScripts = false;
+		if (modStartupScriptError != null)
+		{
+			recoveringFromModStartupError = true;
+			var errorText:String = Language.getPhrase('errors.scripting.mod_load_aborted',
+				'Mod loading was cancelled because a script failed to load.\n\nFile and error:\n{1}', [modStartupScriptError]);
+			if (FlxG.sound.music != null)
+				FlxG.sound.music.stop();
+			CoolUtil.showPopUp(errorText, Language.getPhrase('errors.scripting.mod_load_error_title', 'Mod script load error'));
+			MusicBeatState.switchState(states.FreeplayStateSelector.create());
+		}
 	}
 
 	function relayoutHud():Void
@@ -1476,6 +1507,9 @@ class PlayState extends MusicBeatState
 
 	public function startCountdown()
 	{
+		if (loadingModStartupScripts && modStartupScriptError != null)
+			return false;
+
 		if(startedCountdown) {
 			callOnScripts('onStartCountdown');
 			return false;
@@ -3785,12 +3819,16 @@ class PlayState extends MusicBeatState
 	public function finishSong(?ignoreNoteOffset:Bool = false):Void
 	{
 		updateTime = false;
-		FlxG.sound.music.volume = 0;
+		// The natural SOUND_COMPLETE callback runs before FlxSound finishes
+		// cleaning up its channel; changing volume here can touch a cleared
+		// SoundTransform. A naturally completed track is already silent.
+		if (ignoreNoteOffset && FlxG.sound.music != null && FlxG.sound.music.playing)
+			FlxG.sound.music.stop();
 
-		vocals.volume = 0;
-		vocals.pause();
-		opponentVocals.volume = 0;
-		opponentVocals.pause();
+		if (vocals != null)
+			vocals.pause();
+		if (opponentVocals != null)
+			opponentVocals.pause();
 
 		if(ClientPrefs.data.noteOffset <= 0 || ignoreNoteOffset) {
 			endCallback();
@@ -5498,6 +5536,7 @@ class PlayState extends MusicBeatState
 	}
 
 	override function destroy() {
+		var failedModStartup:Bool = recoveringFromModStartupError;
 		#if MODCHART_ALLOWED
 		if (mcInitCb != null)
 		{
@@ -5520,7 +5559,8 @@ class PlayState extends MusicBeatState
 		#if LUA_ALLOWED
 		for (lua in luaArray)
 		{
-			lua.call('onDestroy', []);
+			if (!failedModStartup)
+				lua.call('onDestroy', []);
 			lua.stop();
 		}
 		luaArray = null;
@@ -5531,7 +5571,7 @@ class PlayState extends MusicBeatState
 		for (script in hscriptArray)
 			if(script != null)
 			{
-				if(script.exists('onDestroy')) script.call('onDestroy');
+				if(!failedModStartup && script.exists('onDestroy')) script.call('onDestroy');
 				script.destroy();
 			}
 
@@ -5588,6 +5628,21 @@ class PlayState extends MusicBeatState
 		#end
 
 		super.destroy();
+		if (failedModStartup)
+		{
+			// Drop chart references and anything cached while constructing the
+			// failed mod's gameplay state before returning to Freeplay.
+			SONG = null;
+			Song.chartPath = null;
+			Song.loadedSongName = null;
+			SongLoadPlan.clear();
+			Paths.currentLevel = null;
+			Paths.clearStoredMemory();
+			NoteSplash.clearCache();
+			modStartupScriptError = null;
+			loadingModStartupScripts = false;
+			recoveringFromModStartupError = false;
+		}
 	}
 
 	#if MODCHART_ALLOWED
@@ -5854,6 +5909,7 @@ class PlayState extends MusicBeatState
 
 	function reportHScriptLoadFailure(file:String, details:String):Void
 	{
+		reportModStartupScriptError(file, details);
 		var pos:HScriptInfos = cast {fileName: file, showLine: true};
 		Iris.error('Failed to load PlayState HScript "$file": $details', pos);
 		trace('[PlayState] Disabled failed HScript: $file :: $details');
@@ -5940,13 +5996,27 @@ class PlayState extends MusicBeatState
 		if (hscriptArray == null || hscriptArray.length == 0)
 			return returnVal;
 
-		for(script in hscriptArray)
+		for(script in hscriptArray.copy())
 		{
 			@:privateAccess
 			if(script == null || !script.exists(funcToCall) || (exclusions != null && exclusions.contains(script.origin)))
 				continue;
 
-			var callValue = script.call(funcToCall, args);
+			var callValue:Dynamic = null;
+			try
+			{
+				callValue = script.call(funcToCall, args);
+			}
+			catch (e:Dynamic)
+			{
+				var file:String = script.origin != null ? script.origin : 'Unknown HScript';
+				var details:String = Std.string(e);
+				if (!reportModStartupScriptError(file, details))
+					addTextToDebug('$file: $funcToCall failed: $details', FlxColor.RED);
+				script.destroy();
+				hscriptArray.remove(script);
+				continue;
+			}
 			if(callValue != null)
 			{
 				var myValue:Dynamic = callValue.returnValue;

@@ -143,9 +143,16 @@ class LoadingState extends MusicBeatState
 				}
 				catch (e:IrisError)
 				{
-					var pos:HScriptInfos = cast {fileName: scriptPath, showLine: false};
-					Iris.error(Printer.errorToString(e, false), pos);
+					var details:String = Printer.errorToString(e, false);
+					failModLoadingScript(scriptPath, details);
+					var pos:HScriptInfos = cast {fileName: scriptPath, showLine: true};
+					Iris.error(details, pos);
 					var hscript:HScript = cast(Iris.instances.get(scriptPath), HScript);
+				}
+				catch (e:Dynamic)
+				{
+					failModLoadingScript(scriptPath, Std.string(e));
+					trace('Failed to run mod loading screen script "$scriptPath": $e');
 				}
 				if (hscript != null)
 					hscript.destroy();
@@ -231,6 +238,18 @@ class LoadingState extends MusicBeatState
 	var watchInit:Bool = false;
 	var stallTime:Float = 0;
 	var cancelling:Bool = false;
+	var modScriptLoadError:String = null;
+
+	function failModLoadingScript(file:String, details:String):Bool
+	{
+		if (file == null || Paths.getModFolderNameFromPath(file) == null)
+			return false;
+
+		if (modScriptLoadError == null)
+			modScriptLoadError = '$file\n\n$details';
+		cancelLoading();
+		return true;
+	}
 
 	function cancelLoading():Void
 	{
@@ -240,9 +259,12 @@ class LoadingState extends MusicBeatState
 		SongLoadMetrics.cancel();
 		if (threadPool != null)
 			threadPool.cancel();
-		timeoutWarning.text = Language.getPhrase('states.loading.cancelling',
-			Language.getPhrase('loading_cancelling', 'Cancelling loading...'));
-		timeoutWarning.visible = true;
+		if (timeoutWarning != null)
+		{
+			timeoutWarning.text = Language.getPhrase('states.loading.cancelling',
+				Language.getPhrase('loading_cancelling', 'Cancelling loading...'));
+			timeoutWarning.visible = true;
+		}
 	}
 
 	function finishCancellation():Void
@@ -253,7 +275,22 @@ class LoadingState extends MusicBeatState
 		var targetState:FlxState = returnState != null ? returnState : MainMenuStateSelector.create();
 		if (stopMusic && FlxG.sound.music != null)
 			FlxG.sound.music.stop();
-		FlxG.camera.fade(FlxColor.BLACK, 0.3, false, () -> MusicBeatState.switchState(targetState));
+		FlxG.camera.fade(FlxColor.BLACK, 0.3, false, () ->
+		{
+			MusicBeatState.switchState(targetState);
+			if (modScriptLoadError != null)
+			{
+				PlayState.SONG = null;
+				Song.chartPath = null;
+				Song.loadedSongName = null;
+				SongLoadPlan.clear();
+				Paths.currentLevel = null;
+				Paths.clearStoredMemory();
+				CoolUtil.showPopUp(Language.getPhrase('errors.scripting.mod_load_aborted',
+					'Mod loading was cancelled because a script failed to load.\n\nFile and error:\n{1}', [modScriptLoadError]),
+					Language.getPhrase('errors.scripting.mod_load_error_title', 'Mod script load error'));
+			}
+		});
 	}
 
 	override function update(elapsed:Float)
@@ -350,7 +387,21 @@ class LoadingState extends MusicBeatState
 		if (hscript != null)
 		{
 			if (hscript.exists('onUpdate'))
-				hscript.call('onUpdate', [elapsed]);
+			{
+				try
+					hscript.call('onUpdate', [elapsed])
+				catch (e:Dynamic)
+				{
+					var file:String = hscript.origin != null ? hscript.origin : 'LoadingScreen.hx';
+					if (failModLoadingScript(file, Std.string(e)))
+					{
+						hscript.destroy();
+						hscript = null;
+					}
+					else
+						trace('Loading screen script update failed in $file: $e');
+				}
+			}
 			return;
 		}
 		#end
@@ -461,8 +512,17 @@ class LoadingState extends MusicBeatState
 		#if HSCRIPT_ALLOWED
 		if (hscript != null)
 		{
-			if (hscript.exists('onDestroy'))
-				hscript.call('onDestroy');
+			try
+			{
+				if (hscript.exists('onDestroy'))
+					hscript.call('onDestroy');
+			}
+			catch (e:Dynamic)
+			{
+				var file:String = hscript.origin != null ? hscript.origin : 'LoadingScreen.hx';
+				failModLoadingScript(file, Std.string(e));
+				trace('Loading screen script destroy failed in $file: $e');
+			}
 			hscript.destroy();
 		}
 		hscript = null;

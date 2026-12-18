@@ -2,6 +2,8 @@ package backend;
 
 import flixel.FlxG;
 import flixel.util.FlxColor;
+import haxe.io.Path;
+import lime.system.System as LimeSystem;
 import sys.FileSystem;
 #if windows
 import slushithings.windows.WindowsAPI;
@@ -14,7 +16,7 @@ import slushithings.windows.WindowsAPI;
  */
 class Screenshot
 {
-	public static var screenshotFolder:String = 'screenshots';
+	public static var screenshotFolder:String = Path.join([LimeSystem.applicationStorageDirectory, 'screenshots']);
 	public static var enabled:Bool = true;
 
 	private static var lastScreenshotTime:Float = 0;
@@ -26,11 +28,20 @@ class Screenshot
 	public static function init():Void
 	{
 		#if sys
-		var path:String = Sys.getCwd() + screenshotFolder;
-		if (!FileSystem.exists(path))
+		try
 		{
-			FileSystem.createDirectory(path);
-			trace('Created screenshots folder at: $path');
+			if (!FileSystem.exists(screenshotFolder))
+			{
+				FileSystem.createDirectory(screenshotFolder);
+				trace('Created screenshots folder at: $screenshotFolder');
+			}
+		}
+		catch (e:Dynamic)
+		{
+			// A screenshot directory failure must never prevent the game from
+			// starting (for example, when launched with System32 as the CWD).
+			enabled = false;
+			trace('Screenshots disabled: could not create $screenshotFolder: $e');
 		}
 		#end
 	}
@@ -57,7 +68,7 @@ class Screenshot
 		{
 			// Generate filename
 			var filename:String = customName != null ? customName : generateFilename();
-			var fullPath:String = FileSystem.absolutePath(Sys.getCwd() + screenshotFolder + '/' + filename);
+			var fullPath:String = Path.join([screenshotFolder, filename]);
 
 			// Use native Windows C++ code for screenshot capture
 			if (!WindowsAPI.capture(fullPath))

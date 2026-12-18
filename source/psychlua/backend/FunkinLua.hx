@@ -2260,14 +2260,18 @@ class FunkinLua
 			if (resultStr != null && result != 0)
 			{
 				trace(resultStr);
-				#if (desktop || mobile)
-				CoolUtil.showPopUp(Language.getPhrase('errors.scripting.lua.load_error_message', '{1}\n\n{2}', [scriptName, ScriptErrorTranslator.lua(resultStr)]),
-					Language.getPhrase('errors.scripting.lua.load_error_title', 'Error on Lua script!'));
-				#else
-				luaTrace(Language.getPhrase('errors.scripting.raw_error_with_source', '{1}\n{2}', [scriptName, ScriptErrorTranslator.lua(resultStr)]), true, false, FlxColor.RED);
-				#end
-				scriptsByState.remove(this);
-				lua = null;
+				var translatedError:String = ScriptErrorTranslator.lua(resultStr);
+				var abortModLoad:Bool = PlayState.reportModStartupScriptError(scriptName, translatedError);
+				if (!abortModLoad)
+				{
+					#if (desktop || mobile)
+					CoolUtil.showPopUp(Language.getPhrase('errors.scripting.lua.load_error_message', '{1}\n\n{2}', [scriptName, translatedError]),
+						Language.getPhrase('errors.scripting.lua.load_error_title', 'Error on Lua script!'));
+					#else
+					luaTrace(Language.getPhrase('errors.scripting.raw_error_with_source', '{1}\n{2}', [scriptName, translatedError]), true, false, FlxColor.RED);
+					#end
+				}
+				stop();
 				return;
 			}
 			if (isString)
@@ -2278,7 +2282,8 @@ class FunkinLua
 		catch (e:Dynamic)
 		{
 			trace(e);
-			scriptsByState.remove(this);
+			PlayState.reportModStartupScriptError(scriptName, Std.string(e));
+			stop();
 			return;
 		}
 		trace('Lua file loaded succesfully:' + scriptName);
@@ -2427,7 +2432,9 @@ class FunkinLua
 			if (status != Lua.LUA_OK)
 			{
 				var error:String = getErrorMessage(status);
-				luaTrace(Language.getPhrase('errors.scripting.lua.callback_error', 'ERROR ({1}): {2}', [func, ScriptErrorTranslator.lua(error)]), false, false, FlxColor.RED);
+				var translatedError:String = ScriptErrorTranslator.lua(error);
+				if (!PlayState.reportModStartupScriptError(scriptName, '$func: $translatedError'))
+					luaTrace(Language.getPhrase('errors.scripting.lua.callback_error', 'ERROR ({1}): {2}', [func, translatedError]), false, false, FlxColor.RED);
 				return LuaUtils.Function_Continue;
 			}
 

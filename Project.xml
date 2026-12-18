@@ -82,9 +82,9 @@
 		<assets path="assets/translations" rename="assets"/>
 	</section>
 
-	<section if="BASE_GAME_FILES">
-		<assets path="assets/base_game" rename="assets"/>
-	</section>
+	<!-- Base-game charts, weeks and media are required in every build. Keep the
+		base-game Easter eggs/build-only behavior behind their own defines. -->
+	<assets path="assets/base_game" rename="assets"/>
 
 	<define name="CHECK_FOR_UPDATES" if="officialBuild"/>
 

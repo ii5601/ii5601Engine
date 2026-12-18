@@ -11,6 +11,18 @@ class BuildInfo
 		return commit != null && commit.length > 7 ? commit.substr(0, 7) : commit;
 	}
 
+	public static function applicationVersion():String
+	{
+		var app = lime.app.Application.current;
+		if (app != null && app.meta != null)
+		{
+			var version:String = app.meta.get('version');
+			if (version != null && version.length > 0)
+				return version;
+		}
+		return '1.0.0';
+	}
+
 	public static function versionLine():String
 	{
 		if (!githubDevBuild)

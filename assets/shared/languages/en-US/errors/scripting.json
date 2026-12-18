@@ -1,6 +1,8 @@
 {
   "$schema": 1,
   "$namespace": "errors.scripting",
+  "mod_load_aborted": "Mod loading was cancelled because a script failed to load.\n\nFile and error:\n{1}",
+  "mod_load_error_title": "Mod script load error",
   "lua": {
     "load_error_title": "Error on Lua script!",
     "load_error_message": "{1}\n\n{2}",

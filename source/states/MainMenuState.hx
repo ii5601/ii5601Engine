@@ -320,15 +320,8 @@ class MainMenuState extends MusicBeatState
 		panelSelected.visible = false;
 
 		// Miniature battle preview composed from the game's own stage, character and UI assets.
-		var previewScale:Float = Math.min((visibleW * 0.58) / 16.0, (cellH * 0.50) / 9.0);
-		var previewW:Int = Std.int(Math.max(64, previewScale * 16));
-		var previewH:Int = Std.int(Math.max(36, previewW * 9 / 16));
-		final frameThickness:Int = 4;
-
-		var frame:FlxSprite = new FlxSprite();
-		frame.makeGraphic(previewW + frameThickness * 2, previewH + frameThickness * 2, FlxColor.WHITE);
-		frame.scrollFactor.set();
-
+		var previewW:Int = Std.int(Math.max(64, Math.min(visibleW * 0.96, cellH * 1.15)));
+		var previewH:Int = Std.int(Math.max(64, cellH * 0.67));
 		var preview:FlxSprite = new FlxSprite();
 		var previewGraphic = Paths.image('mainmenu/preview_$id');
 		if (previewGraphic != null)
@@ -341,9 +334,9 @@ class MainMenuState extends MusicBeatState
 		preview.antialiasing = ClientPrefs.data.antialiasing;
 
 		var labelText:String = getButtonLabel(id);
-		var maxTextWidth:Float = Math.min(visibleW * 0.80, 320);
-		var fontSize:Int = Std.int(Math.min(24, Math.min(maxTextWidth / (Math.max(1, labelText.length) * 0.62), cellH * 0.085)));
-		fontSize = Std.int(Math.max(14, fontSize));
+		var maxTextWidth:Float = Math.min(visibleW * 0.84, 360);
+		var fontSize:Int = Std.int(Math.min(28, Math.min(maxTextWidth / (Math.max(1, labelText.length) * 0.58), cellH * 0.14)));
+		fontSize = Std.int(Math.max(15, fontSize));
 		var textLeft:Float = centerX - maxTextWidth * 0.5;
 		textLeft = Math.max(safeMinX + 10, Math.min(safeMaxX - 10 - maxTextWidth, textLeft));
 		var label:FlxText = new FlxText(textLeft, 0, maxTextWidth, labelText, fontSize);
@@ -362,16 +355,14 @@ class MainMenuState extends MusicBeatState
 			sublabel.antialiasing = ClientPrefs.data.antialiasing;
 		}
 
-		var gap:Float = Math.max(6, cellH * 0.035);
+		var gap:Float = Math.max(4, cellH * 0.025);
 		var subGap:Float = 2;
 		var totalContentH:Float = previewH + gap + label.height;
 		if (sublabel != null)
 			totalContentH += subGap + sublabel.height;
-		var contentTop:Float = centerY - totalContentH * 0.5;
+		var contentTop:Float = cellTop + Math.max(4, cellH * 0.04);
 		var previewLeft:Float = Math.round(centerX - previewW * 0.5);
 		previewLeft = Math.max(visibleMinX + 8, Math.min(visibleMaxX - 8 - previewW, previewLeft));
-		frame.x = previewLeft - frameThickness;
-		frame.y = contentTop - frameThickness;
 		preview.x = previewLeft;
 		preview.y = contentTop;
 		label.y = contentTop + previewH + gap;
@@ -388,12 +379,11 @@ class MainMenuState extends MusicBeatState
 		button.centerY = centerY;
 		button.panelIdle = panelIdle;
 		button.panelSelected = panelSelected;
-		button.frame = frame;
 		button.preview = preview;
 		button.label = label;
 		button.sublabel = sublabel;
 		button.disabledColor = 0xFF555555;
-		button.sprites = [panelIdle, panelSelected, frame, preview, label];
+		button.sprites = [panelIdle, panelSelected, preview, label];
 		if (sublabel != null)
 			button.sprites.push(sublabel);
 
@@ -834,7 +824,6 @@ class MainMenuButton
 	public var centerY:Float;
 	public var panelIdle:FlxSprite;
 	public var panelSelected:FlxSprite;
-	public var frame:FlxSprite;
 	public var preview:FlxSprite;
 	public var label:FlxText;
 	public var sublabel:FlxText;
@@ -849,11 +838,9 @@ class MainMenuButton
 			selected = false;
 		panelIdle.visible = !selected;
 		panelSelected.visible = selected;
-		if (frame != null)
-			frame.color = selected ? FlxColor.WHITE : (enabled ? 0xFF111111 : disabledColor);
 		if (preview != null)
 		{
-			preview.color = selected ? FlxColor.WHITE : (enabled ? 0xFFF2F2F2 : 0xFFA8A8A8);
+			preview.color = selected ? FlxColor.WHITE : (enabled ? FlxColor.WHITE : 0xFFAAAAAA);
 			preview.alpha = enabled ? 1 : 0.9;
 		}
 		var contentColor:Int = selected ? FlxColor.WHITE : (enabled ? FlxColor.BLACK : disabledColor);
